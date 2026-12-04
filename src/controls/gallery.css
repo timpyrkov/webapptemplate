@@ -1,0 +1,18 @@
+/* The /controls reference page. Uses the layout's tokens. */
+.gallery { max-width: 1280px; margin: 0 auto; padding: 20px 24px 40px; width: 100%; }
+.gallery-intro { margin-bottom: 16px; }
+.gallery-intro h1 { margin: 0 0 4px; }
+.gallery-intro p { margin: 0; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+.gallery-card { padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.gallery-card.wide { grid-column: 1 / -1; }
+.gallery-card h3 { margin: 0; }
+.gallery-body { display: grid; gap: 12px; min-width: 0; }
+.gallery .row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; min-width: 0; }
+.gallery .row.center { justify-content: center; gap: 18px 28px; }
+.gallery .row.grow > * { flex: 1 1 0; min-width: 0; }
+.gallery .row.sliders { align-items: stretch; flex-wrap: nowrap; }
+.gallery .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.gallery .grow { flex: 1 1 0; }
+.gallery .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.gallery code { font-family: var(--font-mono), ui-monospace, monospace; font-size: .8rem; color: var(--neutral-9); }

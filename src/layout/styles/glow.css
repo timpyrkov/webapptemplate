@@ -1,0 +1,474 @@
+/* glow.css — from webappcontrols (css/styles/glow.css), scoped to <html data-style="glow">.
+   Part 1: tokens and Web Component variables, as in webappcontrols. Part 2 (end): the template's own elements. */
+/* ── glow.css — Glow style: inherits Volume, adds glow effects (WIP) ── */
+
+/* ================================================================
+   Reusable Gradient Tokens — Glow Mode
+   ================================================================
+   Currently identical to volume.css. Will be tuned to use glow effects
+   for values and captions, and change some element colors/gradients.
+   ================================================================ */
+:root[data-style="glow"] {
+  /* Active raised surface */
+  --grad-active: linear-gradient(to bottom, var(--neutral-2), var(--neutral-4));
+
+ /* Neutral raised surface */
+  --grad-raised: linear-gradient(to bottom, var(--neutral-4), var(--neutral-2));
+  --grad-raised-hover: linear-gradient(to bottom, var(--neutral-5), var(--neutral-3));
+
+  /* Neutral inset */
+  --grad-inset: linear-gradient(to bottom, var(--neutral-3), var(--neutral-2));
+
+  /* Field background */
+  --grad-field: linear-gradient(to bottom, var(--neutral-1), var(--neutral-2));
+
+  /* Track */
+  --grad-track: linear-gradient(to bottom, var(--neutral-2), var(--neutral-4));
+  --grad-track-h: linear-gradient(to right, var(--neutral-2), var(--neutral-4));
+
+  /* Toggle / slider thumb (off) */
+  --grad-thumb: linear-gradient(to bottom, var(--neutral-7), var(--neutral-5));
+
+  /* Accent — full range */
+  --grad-accent: linear-gradient(to bottom, var(--primary-accent-1), var(--primary-accent-5));
+  --grad-accent-sec: linear-gradient(to bottom, var(--secondary-accent-1), var(--secondary-accent-5));
+
+  /* Accent — extended range (wider contrast, for bevels/edges) */
+  --grad-accent-ext: linear-gradient(to bottom, var(--primary-light), var(--primary-accent-4));
+  --grad-accent-ext-sec: linear-gradient(to bottom, var(--secondary-light), var(--secondary-accent-4));
+
+  /* Neutral — extended range (wider contrast, for bevels/edges) */
+  --grad-raised-ext: linear-gradient(to bottom, var(--neutral-5), var(--neutral-3));
+  --grad-raised-hover-ext: linear-gradient(to bottom, var(--neutral-6), var(--neutral-4));
+
+  /* Neutral — brighter edge for small controls (checkbox, radio, toggle) */
+  --grad-raised-ext-bright: linear-gradient(to bottom, var(--neutral-6), var(--neutral-4));
+  --grad-raised-hover-ext-bright: linear-gradient(to bottom, var(--neutral-7), var(--neutral-5));
+
+  /* Accent — deflection (4-stop: slow→fast→slow = convex surface) */
+  --grad-accent-defl: linear-gradient(to bottom,
+    var(--primary-accent-1) 0%, var(--primary-accent-2) 40%,
+    var(--primary-accent-4) 60%, var(--primary-accent-5) 100%);
+  --grad-accent-defl-sec: linear-gradient(to bottom,
+    var(--secondary-accent-1) 0%, var(--secondary-accent-2) 40%,
+    var(--secondary-accent-4) 60%, var(--secondary-accent-5) 100%);
+
+  /* Neutral — deflection (4-stop: slow→fast→slow = convex surface) */
+  --grad-raised-defl: linear-gradient(to bottom,
+    var(--neutral-4) 0%, var(--neutral-3) 40%,
+    var(--neutral-3) 60%, var(--neutral-2) 100%);
+  --grad-raised-hover-defl: linear-gradient(to bottom,
+    var(--neutral-5) 0%, var(--neutral-4) 40%,
+    var(--neutral-4) 60%, var(--neutral-4) 100%);
+
+  /* Slider thumb ring */
+  --grad-slider-ring: radial-gradient(circle closest-side, var(--neutral-3) 60%, transparent 61%), var(--grad-accent);
+
+  /* Page & Panel backgrounds */
+  --page-bg: linear-gradient(to top, var(--panel-bg), var(--bg));
+  --panel-bg-fill: linear-gradient(to top, var(--panel-edge), var(--panel-bg));
+
+  /* ── Niche tokens — Volume's "recessed pocket" effect ──
+     Layers, painted front to back:
+       1. Sharp dark ring — niche walls in shadow (the primary cue)
+       2. Compact dark depth — tight drop shadow under the button */
+  --niche-depth:  color-mix(in srgb, var(--neutral-1) 90%, transparent);
+  --niche-rim:     color-mix(in srgb, var(--neutral-4) 80%, transparent);
+  --niche-floor:   var(--neutral-1);
+  --niche-shadow:
+    0 0 1px 1px var(--niche-depth),
+    0 0 2px 2px var(--niche-rim);
+
+  /* Wire all component shadows to the unified niche */
+  --shadow-btn:    var(--niche-shadow);
+  --shadow-field:  var(--niche-shadow);
+  --shadow-check:  var(--niche-shadow);
+  --shadow-radio:  var(--niche-shadow);
+  --shadow-toggle: var(--niche-shadow);
+  --shadow-seg:    var(--niche-shadow);
+  --shadow-track:  var(--niche-shadow);
+
+  /* Gauge "off" segments — gray for multiply compositing (darkens track) */
+  --gauge-seg-off: #999999;
+}
+
+/* ── Light theme: reverse neutral gradients at token level ── */
+:root[data-style="glow"][data-theme="light"] {
+  --grad-raised: linear-gradient(to bottom, var(--neutral-2), var(--neutral-4));
+  --grad-raised-hover: linear-gradient(to bottom, var(--neutral-3), var(--neutral-5));
+  --grad-inset: linear-gradient(to bottom, var(--neutral-1), var(--neutral-2));
+  --grad-field: linear-gradient(to bottom, var(--neutral-2), var(--neutral-1));
+  --grad-track: linear-gradient(to bottom, var(--neutral-4), var(--neutral-2));
+  --grad-track-h: linear-gradient(to right, var(--neutral-4), var(--neutral-2));
+  --grad-thumb: linear-gradient(to bottom, var(--neutral-5), var(--neutral-7));
+  --grad-slider-ring: radial-gradient(circle closest-side, var(--neutral-3) 60%, transparent 61%), linear-gradient(to bottom, var(--primary-accent-5), var(--primary-accent-1));
+  --page-bg: linear-gradient(to top, var(--bg), var(--panel-bg));
+  --panel-bg-fill: linear-gradient(to top, var(--panel-bg), var(--panel-edge));
+
+  /* Extended — only NEUTRAL ext flips (because neutral-1 is light here, neutral-5 dark).
+     Accent ext does NOT flip: --primary-light / --primary-dark are
+     absolute lightness anchors, the same value in both themes, so the
+     :root definition (light at top → dark at bottom) is correct in
+     light theme too and matches the inner --grad-accent overlay. */
+  --grad-raised-ext: linear-gradient(to bottom, var(--neutral-1), var(--neutral-5));
+  --grad-raised-hover-ext: linear-gradient(to bottom, var(--neutral-2), var(--neutral-6));
+
+  /* Deflection — only neutrals flip (because neutral-2 is light here, neutral-5 dark).
+     Accent indices keep the same lightness ordering across themes, so
+     --grad-accent-defl / --grad-accent-defl-sec inherit from :root unchanged
+     and the active button gradient flows the same way as in dark theme. */
+  --grad-raised-defl: linear-gradient(to bottom,
+    var(--neutral-2) 0%, var(--neutral-3) 40%,
+    var(--neutral-3) 60%, var(--neutral-4) 100%);
+  --grad-raised-hover-defl: linear-gradient(to bottom,
+    var(--neutral-3) 0%, var(--neutral-4) 40%,
+    var(--neutral-4) 60%, var(--neutral-5) 100%);
+
+  /* Bright-edge and active tokens (not defined in dark-theme block, so flip here) */
+  --grad-raised-ext-bright: linear-gradient(to bottom, var(--neutral-4), var(--neutral-6));
+  --grad-raised-hover-ext-bright: linear-gradient(to bottom, var(--neutral-5), var(--neutral-7));
+  --grad-active: linear-gradient(to bottom, var(--neutral-3), var(--neutral-1));
+
+  /* Niche tuning for light theme: same approach as dark theme.
+     Dark ring is the dominant cue; bottom highlight stays subtle so the
+     button never looks like it's floating above a brighter plate. */
+  --niche-depth:  color-mix(in srgb, var(--neutral-10) 90%, transparent);
+  --niche-rim:     color-mix(in srgb, #ffffff 100%, transparent);
+  --niche-floor:   var(--neutral-7);
+
+  --gauge-seg-off: #d0d0d0;
+}
+/* Light theme: disabled-state inline gradients (token flip doesn't help here) */
+:root[data-style="glow"][data-theme="light"] push-button {
+  --btn-active-fg: var(--primary-accent-5);
+  --btn-active-fg-secondary: var(--secondary-accent-5);
+  --btn-active-text-shadow: 0 0 2px var(--primary-accent-1);
+  --btn-active-text-shadow-secondary: 0 0 2px var(--secondary-accent-1);
+  --btn-disabled-bg: linear-gradient(to bottom, var(--neutral-1), var(--neutral-3));
+  --btn-disabled-overlay: linear-gradient(to bottom, var(--neutral-2), var(--neutral-4));
+}
+:root[data-style="glow"][data-theme="light"] check-box {
+  --check-disabled-bg: linear-gradient(to bottom, var(--neutral-1), var(--neutral-3));
+  --check-disabled-overlay: linear-gradient(to bottom, var(--neutral-2), var(--neutral-4));
+}
+:root[data-style="glow"][data-theme="light"] radio-button {
+  --radio-disabled-bg: linear-gradient(to bottom, var(--neutral-1), var(--neutral-3));
+  --radio-disabled-overlay: linear-gradient(to bottom, var(--neutral-2), var(--neutral-4));
+}
+:root[data-style="glow"][data-theme="light"] segmented-control {
+  --seg-active-fg: var(--primary-accent-5);
+  --seg-active-fg-secondary: var(--secondary-accent-5);
+  --seg-active-text-shadow: 0 0 2px var(--primary-accent-1);
+  --seg-active-text-shadow-secondary: 0 0 2px var(--secondary-accent-1);
+}
+:root[data-style="glow"][data-theme="light"] date-calendar {
+  --cal-sel-fg: var(--primary-accent-5);
+  --cal-sel-text-shadow: 0 0 2px var(--primary-accent-1);
+}
+
+/* ================================================================
+   Component Assignments (reference tokens above)
+   ================================================================ */
+
+/* ── Push Button ── */
+:root[data-style="glow"] push-button {
+  background: var(--niche-floor);
+  border-radius: var(--btn-radius, 6px);
+}
+/* round buttons (webapptemplate): the niche is a circle too */
+:root[data-style="glow"] push-button[round] { border-radius: 50%; }
+:root[data-style="glow"] push-button {
+  --btn-bg: var(--grad-raised-ext-bright);
+  --btn-fg: var(--fg);
+  --btn-border: transparent;
+  --btn-bevel-width: 3px;               /* Fallback; overwritten by JS _scaleBevel() */
+  --btn-overlay: var(--grad-raised);
+  --btn-hover-bg: var(--grad-raised-hover-ext-bright);
+  --btn-hover-border: transparent;
+  --btn-hover-overlay: var(--grad-raised-hover);
+  --btn-active-bg: var(--grad-raised-ext-bright);
+  --btn-active-bg-secondary: var(--grad-raised-ext-bright);
+  --btn-active-overlay: var(--grad-active);
+  --btn-active-overlay-secondary: var(--grad-active);
+  --btn-active-border: transparent;
+  --btn-active-fg: var(--primary-accent-1);
+  --btn-active-fg-secondary: var(--secondary-accent-1);
+  --btn-active-text-shadow: 0 0 2px var(--primary-accent-3);
+  --btn-active-text-shadow-secondary: 0 0 2px var(--secondary-accent-3);
+  --btn-radius: 6px;
+  --btn-shadow: var(--shadow-btn);
+  --btn-focus-ring: 2px solid var(--primary-accent-3);
+  --btn-focus-ring-offset: 2px;
+  --btn-disabled-opacity: 1;
+  --btn-disabled-bg: linear-gradient(to bottom, var(--neutral-4), var(--neutral-2));
+  --btn-disabled-overlay: linear-gradient(to bottom, var(--neutral-3), var(--neutral-1));
+  --btn-disabled-fg: color-mix(in srgb, var(--fg) 35%, transparent);
+}
+
+/* ── Text Field ── */
+:root[data-style="glow"] text-field {
+  --field-bg: var(--grad-field);
+  --field-fg: var(--fg);
+  --field-border: var(--neutral-5);
+  --field-focus-border: var(--primary-accent-3);
+  --field-radius: 6px;
+  --field-padding: 9px 12px;
+  --field-shadow: var(--shadow-field);
+}
+
+/* ── Checkbox ── */
+:root[data-style="glow"] check-box {
+  --check-size: 18px;
+  --check-bg: var(--grad-raised-ext-bright);
+  --check-bg-origin: border-box;
+  --check-overlay: var(--grad-raised);
+  --check-border: transparent;
+  --check-border-width: 1px;
+  --check-bevel-width: 1px;
+  --check-hover-bg: var(--grad-raised-hover-ext-bright);
+  --check-hover-border: transparent;
+  --check-hover-overlay: var(--grad-raised-hover);
+  --check-active-bg: var(--grad-raised-ext-bright);
+  --check-active-bg-secondary: var(--grad-raised-ext-bright);
+  --check-active-overlay: var(--grad-active);
+  --check-active-overlay-secondary: var(--grad-active);
+  --check-active-border: transparent;
+  --check-active-border-secondary: transparent;
+  --check-mark-off-color: var(--neutral-3);
+  --check-mark-color: var(--primary-accent-1);
+  --check-mark-color-secondary: var(--secondary-accent-1);
+  --check-mark-glow: 0 0 2px var(--primary-accent-3);
+  --check-mark-glow-secondary: 0 0 2px var(--secondary-accent-3);
+  --check-disabled-opacity: 1;
+  --check-disabled-bg: linear-gradient(to bottom, var(--neutral-4), var(--neutral-2));
+  --check-disabled-overlay: linear-gradient(to bottom, var(--neutral-3), var(--neutral-1));
+  --check-disabled-border: transparent;
+  --check-disabled-fg: color-mix(in srgb, var(--fg) 35%, transparent);
+  --check-radius: 4px;
+  --check-shadow: var(--shadow-check);
+}
+
+/* ── Radio Button ── */
+:root[data-style="glow"] radio-button {
+  --radio-size: 18px;
+  --radio-bg: var(--grad-raised-ext-bright);
+  --radio-bg-origin: border-box;
+  --radio-overlay: var(--grad-raised);
+  --radio-border: transparent;
+  --radio-border-width: 1px;
+  --radio-bevel-width: 1px;
+  --radio-hover-bg: var(--grad-raised-hover-ext-bright);
+  --radio-hover-border: transparent;
+  --radio-hover-overlay: var(--grad-raised-hover);
+  --radio-active-bg: var(--grad-raised-ext-bright);
+  --radio-active-bg-secondary: var(--grad-raised-ext-bright);
+  --radio-active-overlay: var(--grad-active);
+  --radio-active-overlay-secondary: var(--grad-active);
+  --radio-active-border: transparent;
+  --radio-active-border-secondary: transparent;
+  --radio-dot-off-display: block;
+  --radio-dot-off-bg: var(--neutral-3);
+  --radio-dot-bg: var(--primary-accent-1);
+  --radio-dot-bg-secondary: var(--secondary-accent-1);
+  --radio-dot-glow: 0 0 2px var(--primary-accent-3);
+  --radio-dot-glow-secondary: 0 0 2px var(--secondary-accent-3);
+  --radio-disabled-opacity: 1;
+  --radio-disabled-bg: linear-gradient(to bottom, var(--neutral-4), var(--neutral-2));
+  --radio-disabled-overlay: linear-gradient(to bottom, var(--neutral-3), var(--neutral-1));
+  --radio-disabled-border: transparent;
+  --radio-shadow: var(--shadow-radio);
+}
+
+/* ── Toggle Switch ── */
+:root[data-style="glow"] toggle-switch {
+  --toggle-width: 40px;
+  --toggle-height: 22px;
+  --toggle-radius: 11px;
+
+  /* Track: raised edge (outer) + concave fill (inner, reversed gradient) */
+  --toggle-bg-off: var(--grad-raised-ext-bright);
+  --toggle-bg-on: var(--grad-raised-ext-bright);
+  --toggle-bg-on-secondary: var(--grad-raised-ext-bright);
+  --toggle-bg-origin: border-box;
+  --toggle-border-width: 1px;
+  --toggle-border-off: transparent;
+  --toggle-border-on: transparent;
+  --toggle-border-on-secondary: transparent;
+  --toggle-bevel-width: 1px;
+  --toggle-overlay: var(--grad-active);
+  --toggle-overlay-on: var(--grad-active);
+  --toggle-overlay-on-secondary: var(--grad-active);
+
+  /* Hover: brighter edge, still concave inner */
+  --toggle-hover-bg: var(--grad-raised-hover-ext-bright);
+  --toggle-hover-border: transparent;
+  --toggle-hover-overlay: linear-gradient(to bottom, var(--neutral-3), var(--neutral-5));
+
+  /* Dark split line across the track */
+  --toggle-split-display: block;
+  --toggle-split-height: 2px;
+  --toggle-split-color: var(--bg);
+  --toggle-split-pad: 6px;
+
+  /* Thumb: radio-button-like (raised edge + fill overlay) */
+  --toggle-thumb-size: 16px;
+  --toggle-thumb: var(--grad-raised-ext-bright);
+  --toggle-thumb-on: var(--grad-raised-ext-bright);
+  --toggle-thumb-on-secondary: var(--grad-raised-ext-bright);
+  --toggle-thumb-bg-origin: border-box;
+  --toggle-thumb-border: 1px solid transparent;
+  --toggle-thumb-border-on: 1px solid transparent;
+  --toggle-thumb-border-on-secondary: 1px solid transparent;
+  --toggle-thumb-bevel: 1px;
+  --toggle-thumb-overlay: var(--grad-raised);
+  --toggle-thumb-overlay-on: var(--grad-raised);
+  --toggle-thumb-overlay-on-secondary: var(--grad-raised);
+  --toggle-thumb-glow: none;
+  --toggle-thumb-glow-secondary: none;
+
+  /* Center indicator dot (on/off) */
+  --toggle-indicator-display: block;
+  --toggle-indicator-size: 8px;
+  --toggle-indicator-off: var(--neutral-3);
+  --toggle-indicator-on: var(--primary-accent-1);
+  --toggle-indicator-on-secondary: var(--secondary-accent-1);
+  --toggle-indicator-glow: 0 0 2px var(--primary-accent-3);
+  --toggle-indicator-glow-secondary: 0 0 2px var(--secondary-accent-3);
+
+  --toggle-shadow: var(--shadow-toggle);
+}
+
+/* ── Segmented Control ── */
+:root[data-style="glow"] segmented-control {
+  --seg-bg: var(--grad-raised-ext-bright);
+  --seg-fg: var(--fg);
+  --seg-border: var(--neutral-5);
+  --seg-bevel-width: 3px;               /* Fallback; overwritten by JS _scaleBevel() */
+  --seg-overlay: var(--grad-raised);
+  --seg-hover-bg: var(--grad-raised-hover-ext-bright);
+  --seg-hover-border: var(--neutral-5);
+  --seg-hover-overlay: var(--grad-raised-hover);
+  --seg-active-bg: var(--grad-raised-hover);
+  --seg-active-bg-secondary: var(--grad-raised-hover);
+  --seg-active-overlay: var(--grad-active);
+  --seg-active-overlay-secondary: var(--grad-active);
+  --seg-active-fg: var(--primary-accent-1);
+  --seg-active-fg-secondary: var(--fg);
+  --seg-active-text-shadow: 0 0 2px var(--primary-accent-5);
+  --seg-active-text-shadow-secondary: 0 0 2px var(--secondary-accent-5);
+  --seg-active-border: var(--neutral-5);
+  --seg-radius: 5px;
+  --seg-shadow: var(--shadow-seg);
+}
+
+/* ── Sliders & Progress ── */
+:root[data-style="glow"] range-slider {
+  --track-height: 8px;
+  --track-radius: 4px;
+  --track-bg: var(--grad-track);
+  --track-border: 1px solid var(--neutral-4);
+  --track-shadow: var(--shadow-track);
+  --fill-glow: 0 0 4px var(--primary-accent-5);
+  --thumb-center: var(--grad-raised-ext-bright);
+  --thumb-bg-origin: border-box;
+  --thumb-border: 1px solid transparent;
+  --thumb-radius: 3px;
+  --thumb-w: 12px;
+  --thumb-h: 20px;
+  --thumb-bevel: 1px;
+  --thumb-overlay: var(--grad-active);
+  --thumb-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  --thumb-outline: none;
+  --thumb-indicator-display: block;
+  --thumb-indicator-w: 2px;
+  --thumb-indicator-h: 60%;
+  --thumb-indicator-radius: 1px;
+  --thumb-indicator-bg: var(--primary-accent-2);
+  --thumb-indicator-glow: 0 0 4px var(--primary-accent-3);
+}
+:root[data-style="glow"] vertical-slider {
+  --track-width: 8px;
+  --track-radius: 4px;
+  --track-bg: var(--grad-track-h);
+  --track-border: 1px solid var(--neutral-4);
+  --track-shadow: var(--shadow-track);
+  --fill-glow: 0 0 4px var(--primary-accent-5);
+  --thumb-center: var(--grad-raised-ext-bright);
+  --thumb-bg-origin: border-box;
+  --thumb-border: 1px solid transparent;
+  --thumb-radius: 3px;
+  --thumb-w: 20px;
+  --thumb-h: 12px;
+  --thumb-bevel: 1px;
+  --thumb-overlay: var(--grad-active);
+  --thumb-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  --thumb-outline: none;
+  --thumb-indicator-display: block;
+  --thumb-indicator-w: 60%;
+  --thumb-indicator-h: 2px;
+  --thumb-indicator-radius: 1px;
+  --thumb-indicator-bg: var(--primary-accent-2);
+  --thumb-indicator-glow: 0 0 4px var(--primary-accent-3);
+}
+
+:root[data-style="glow"] progress-bar {
+  --track-bg: linear-gradient(to bottom, var(--neutral-2), var(--neutral-3));
+}
+
+/* ── Calendar ── */
+:root[data-style="glow"] date-calendar {
+  --cal-sel-bg: var(--grad-raised-hover-ext);
+  --cal-sel-border: transparent;
+  --cal-sel-bevel: 2px;                 /* Fallback while JS hasn't measured yet */
+  --cal-bevel-ref-height: 40px;         /* Same reference as buttons for visual consistency */
+  --cal-bevel-ref-pad: 3px;             /* A ~27px day cell → round(3 * 27/40) = 2px */
+  --cal-sel-overlay: var(--grad-active);
+  --cal-sel-fg: var(--primary-accent-1);
+  --cal-sel-text-shadow: 0 0 6px var(--primary-accent-5);
+}
+
+/* ── Notification ── */
+:root[data-style="glow"] notification-bar {
+  --notif-radius: 8px;
+  --notif-padding: 12px 16px;
+  --notif-gradient: linear-gradient(to bottom, rgba(128,128,128,0.08) 0%, transparent 100%);
+  --notif-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+/* ── Charts ── */
+:root[data-style="glow"] bar-chart,
+:root[data-style="glow"] line-chart {
+  --chart-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+/* ================================================================
+   Part 2 — the template's own elements: Volume's plates, with dark active plates
+   whose caption and icons glow in the accent colour
+   ================================================================ */
+:root[data-style="glow"] .btn {
+  border: 2px solid transparent; padding: 5px 11px;
+  background: var(--grad-raised) padding-box, var(--grad-raised-ext-bright) border-box;
+  box-shadow: var(--niche-shadow);
+}
+:root[data-style="glow"] .btn-small { padding: 3px 9px; }
+:root[data-style="glow"] .btn:hover {
+  border-color: transparent;
+  background: var(--grad-raised-hover) padding-box, var(--grad-raised-hover-ext-bright) border-box;
+}
+:root[data-style="glow"] .btn-primary,
+:root[data-style="glow"] .btn-primary:hover {
+  background: var(--grad-active) padding-box, var(--grad-raised-ext-bright) border-box;
+  color: var(--primary-accent-1); text-shadow: 0 0 2px var(--primary-accent-3); filter: none;
+}
+:root[data-style="glow"][data-theme="light"] .btn-primary,
+:root[data-style="glow"][data-theme="light"] .btn-primary:hover {
+  color: var(--primary-accent-5); text-shadow: 0 0 2px var(--primary-accent-1);
+}
+:root[data-style="glow"] .btn-primary svg { filter: drop-shadow(0 0 2px var(--primary-accent-3)); }
+:root[data-style="glow"] .btn-primary:disabled { color: var(--neutral-6); text-shadow: none; }
+:root[data-style="glow"] .select:not(.select-bare),
+:root[data-style="glow"] .input { box-shadow: var(--niche-shadow); }
+:root[data-style="glow"] .icon-btn:hover { box-shadow: var(--niche-shadow); }
+:root[data-style="glow"] .icon-btn[aria-pressed="true"] svg,
+:root[data-style="glow"] .icon-btn[aria-expanded="true"] svg { filter: drop-shadow(0 0 3px var(--primary-accent-3)); }
+:root[data-style="glow"] .brand-name { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--primary-accent-5) 45%, transparent)); }

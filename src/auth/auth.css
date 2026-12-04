@@ -1,0 +1,5 @@
+/* Sign-in card (password protection). Uses the layout's tokens. */
+.login-screen { display: grid; place-items: center; padding: 24px 16px; min-height: 0; overflow-y: auto; }
+.login-card { width: min(360px, 100%); display: grid; gap: 12px; }
+.login-card h2, .login-card p { margin: 0; }
+.login-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }

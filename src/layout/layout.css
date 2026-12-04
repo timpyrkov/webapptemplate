@@ -1,0 +1,199 @@
+/* ── Token layer ───────────────────────────────────────────────────────
+   All colours come from the palette engine (src/theme/ThemeProvider.tsx), which sets
+   --neutral-1..12, --primary-1..5, --secondary-1..5, --category-1..7,
+   --color-error/warning/success/note/message, --link, --link-secondary on :root.
+   The values below are only a pre-hydration fallback (amber, dark tinted). */
+:root {
+  --neutral-1: #0a0b11; --neutral-2: #0d0f15; --neutral-3: #1b1e2c; --neutral-4: #2a2f45;
+  --neutral-5: #404765; --neutral-6: #626881; --neutral-7: #888c9f; --neutral-8: #aaadbb;
+  --neutral-9: #c6c8d1; --neutral-10: #dbdce2; --neutral-11: #e9e9ed; --neutral-12: #f1f2f4;
+  --primary-1: #cfa630; --primary-2: #cc972f; --primary-3: #da891c; --primary-4: #df7814; --primary-5: #e9650a;
+  --secondary-1: #cfa630; --secondary-2: #cc972f; --secondary-3: #da891c; --secondary-4: #df7814; --secondary-5: #e9650a;
+  --category-1: #cfa630; --category-2: #da891c; --category-3: #e9650a; --category-4: #b05a2a;
+  --category-5: #7a5a9a; --category-6: #3a7aa0; --category-7: #3a9a7a;
+  --color-error: #d9534f; --color-warning: #e0a030; --color-success: #4caf70; --color-note: #4a90d9; --color-message: #9b6fd0;
+  --link: var(--primary-1); --link-secondary: var(--secondary-1);
+
+  --radius: 6px;
+  --maxw: 1100px;
+  --font-sans: system-ui, sans-serif;
+  /* Geist and Source Serif are Latin-only: Cyrillic and CJK fall back to these system fonts */
+  --font-fallback: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC",
+    "Apple SD Gothic Neo", "Microsoft YaHei", "Yu Gothic", "Malgun Gothic", "Noto Sans CJK SC", sans-serif;
+}
+
+/* ── Bridge: the token names used by the styles and controls from webappcontrols ── */
+:root {
+  --bg: var(--neutral-1); --panel-bg: var(--neutral-2); --panel-edge: var(--neutral-3);
+  --edge-1: var(--neutral-4); --edge-2: var(--neutral-5); --fg: var(--neutral-12);
+  --primary-accent-1: var(--primary-1); --primary-accent-2: var(--primary-2); --primary-accent-3: var(--primary-3);
+  --primary-accent-4: var(--primary-4); --primary-accent-5: var(--primary-5);
+  --secondary-accent-1: var(--secondary-1); --secondary-accent-2: var(--secondary-2); --secondary-accent-3: var(--secondary-3);
+  --secondary-accent-4: var(--secondary-4); --secondary-accent-5: var(--secondary-5);
+  --primary-light: var(--primary-1); --primary-dark: var(--primary-5);  /* real values come from the palette engine */
+  --secondary-light: var(--secondary-1); --secondary-dark: var(--secondary-5);
+  --font-display: var(--font-sans), var(--font-fallback);
+  --niche-shadow: none;
+}
+
+/* ── Style tokens: defaults (the Gradient look) ────────────────────────
+   Each style in src/layout/styles/ overrides these under <html data-style="...">; the
+   values here only apply if no style file matches. Two-anchor vertical fills built from
+   the palette tokens; light mode reverses the neutral gradients, since the palette engine
+   reverses the neutral ramp. */
+:root {
+  --grad-raised: linear-gradient(to bottom, var(--neutral-4), var(--neutral-2));
+  --grad-raised-hover: linear-gradient(to bottom, var(--neutral-5), var(--neutral-3));
+  --grad-field: linear-gradient(to bottom, var(--neutral-1), var(--neutral-2));
+  --grad-accent: linear-gradient(to bottom, var(--primary-1), var(--primary-5));
+  --grad-accent-text: linear-gradient(to right, var(--primary-5), var(--primary-1));
+  --grad-danger: linear-gradient(to bottom, color-mix(in oklab, var(--color-error) 80%, #fff), var(--color-error));
+  --page-bg: linear-gradient(to top, var(--neutral-2), var(--neutral-1));
+  --page-bottom: var(--neutral-2);  /* the page gradient's bottom colour, for the sticky composer */
+  --panel-bg-fill: linear-gradient(to top, var(--neutral-3), var(--neutral-2));
+  --bar-fill: linear-gradient(to bottom, var(--neutral-3), var(--neutral-2));
+  --on-accent: var(--neutral-1);
+  /* disabled caption: the normal caption faded halfway into the accent, readable but clearly off */
+  --disabled-on-accent: color-mix(in oklab, var(--on-accent) 45%, var(--primary-3));
+}
+:root[data-theme="light"] {
+  --grad-raised: linear-gradient(to bottom, var(--neutral-2), var(--neutral-4));
+  --grad-raised-hover: linear-gradient(to bottom, var(--neutral-3), var(--neutral-5));
+  --grad-field: linear-gradient(to bottom, var(--neutral-2), var(--neutral-1));
+  --page-bg: linear-gradient(to top, var(--neutral-1), var(--neutral-2));
+  --page-bottom: var(--neutral-1);
+  --panel-bg-fill: linear-gradient(to top, var(--neutral-2), var(--neutral-3));
+  --bar-fill: linear-gradient(to bottom, var(--neutral-2), var(--neutral-3));
+}
+
+* { box-sizing: border-box; }
+:root { accent-color: var(--primary-3); }  /* native checkboxes and radios */
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--neutral-1) var(--page-bg) fixed;
+  color: var(--neutral-11);
+  font-family: var(--font-sans), var(--font-fallback);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-decoration: none; }
+h1, h2, h3 { color: var(--neutral-12); margin: 0 0 .5rem; }
+h1 { font-family: var(--font-serif), Georgia, "Hiragino Mincho ProN", "Songti SC", "AppleMyungjo", serif; font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
+h3 { font-size: 1.05rem; }
+.muted { color: var(--neutral-8); }
+.error { color: var(--color-error-text, var(--color-error)); }
+.eyebrow { font-family: var(--font-mono), ui-monospace, monospace; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--neutral-7); }
+
+/* ── App frame  ──────────────────────────────────────────── */
+.small { font-size: .8rem; }
+.app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100dvh; }
+.header { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 12px 0 16px; min-width: 0;
+  border-bottom: 1px solid var(--neutral-4); background: var(--bar-fill);
+  position: relative; z-index: 40; /* above the floating side panels (30), so its menus are too */ }
+.brand-name { font-weight: 700; font-size: 1.35rem; letter-spacing: .01em; color: var(--primary-1); white-space: nowrap; }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .brand-name, .welcome h1 { width: fit-content; background: var(--grad-accent-text); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent; }
+}
+.brand-tagline { flex: 1; min-width: 0; text-align: center; background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: .82rem; color: var(--neutral-8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-tagline:hover { color: var(--neutral-11); }
+.controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+.control-select { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 0 4px 0 6px; color: var(--neutral-8); }
+.select-bare { background: transparent; border-color: transparent; padding: 4px 6px; }
+.select-bare:hover { border-color: var(--neutral-5); }
+.palette-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-1), var(--primary-5)); flex-shrink: 0; }
+/* the disclaimer wraps instead of being cut, so its link stays reachable on any width */
+.footer { text-align: center; padding: 7px 16px; font-size: .75rem; line-height: 1.4; color: var(--neutral-7); border-top: 1px solid var(--neutral-4); }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--link); cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+
+.workspace { --left-w: 260px; --right-w: 360px; position: relative; display: grid;
+  grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w); min-height: 0; }
+.workspace.no-left { grid-template-columns: minmax(0, 1fr) var(--right-w); }
+.workspace.no-right { grid-template-columns: var(--left-w) minmax(0, 1fr); }
+/* drag handles on the inner edges of docked side panels */
+.resizer { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 20; cursor: col-resize; touch-action: none; }
+.resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background .15s; }
+.resizer:hover::after, .resizer:focus-visible::after, .resizer.active::after { background: var(--grad-accent); }
+.resizer:focus-visible { outline: none; }
+.workspace.resizing { cursor: col-resize; user-select: none; }
+.workspace.no-left.no-right { grid-template-columns: minmax(0, 1fr); }
+.left-panel, .right-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--neutral-2) var(--panel-bg-fill); }
+.left-panel { border-right: 1px solid var(--neutral-4); }
+.right-panel { border-left: 1px solid var(--neutral-4); }
+.main-panel { min-height: 0; min-width: 0; overflow-y: auto; container-type: inline-size; }
+.bare-page { min-height: 0; overflow-y: auto; display: grid; }
+.panel-heading { padding: 12px 14px 6px; flex-shrink: 0; }
+.panel-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 10px 12px; }
+
+/* ── Buttons, inputs ────────────────────────────────────────────────── */
+.btn, .select, .input {
+  font: inherit; font-size: .875rem; color: var(--neutral-11);
+  background: var(--grad-field); border: 1px solid var(--neutral-5); border-radius: var(--radius);
+  padding: 6px 12px;
+}
+.btn { cursor: pointer; background: var(--grad-raised); }
+.btn:hover { border-color: var(--neutral-7); background: var(--grad-raised-hover); }
+.select option { background: var(--neutral-2); color: var(--neutral-11); }
+.input:focus, .select:focus { border-color: var(--primary-3); }
+.btn:disabled { color: var(--neutral-6); cursor: not-allowed; }
+.btn-primary, .btn-primary:hover { background: var(--grad-accent); color: var(--on-accent); border-color: var(--primary-5); font-weight: 600; }
+.btn-primary:hover { filter: brightness(1.08); }
+/* disabled keeps the accent fill; only the caption and icon go grey */
+.btn-primary:disabled, .btn-primary:disabled:hover { color: var(--disabled-on-accent); filter: none; cursor: not-allowed; }
+.btn-small { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: .8rem; text-decoration: none; color: var(--neutral-11); }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--neutral-8);
+  cursor: pointer; padding: 6px; border-radius: var(--radius); font: inherit; }
+.icon-btn:hover { color: var(--neutral-12); background: var(--grad-raised-hover); }
+.icon-btn:disabled { opacity: .35; cursor: default; background: none; }
+.icon-btn[aria-pressed="true"], .icon-btn[aria-expanded="true"] { color: var(--primary-1); }
+.input { width: 100%; }
+label { display: grid; gap: 4px; font-size: .85rem; color: var(--neutral-9); }
+.btn:focus-visible, .select:focus-visible, .input:focus-visible, .icon-btn:focus-visible, .nav-item:focus-visible,
+.link-btn:focus-visible, .brand-tagline:focus-visible, .body-card:focus-visible, .range:focus-visible { outline: 2px solid var(--primary-1); outline-offset: 1px; }
+
+/* ── Menus ──────────────────────────────────────────────────────────── */
+.menu-anchor { position: relative; }
+.menu { position: absolute; z-index: 50; background: var(--neutral-2) var(--panel-bg-fill); border: 1px solid var(--neutral-5); border-radius: 8px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / .35); padding: 6px; }
+.settings-menu { width: 300px; display: grid; gap: 2px; padding: 8px; }
+.settings-header { right: 0; top: calc(100% + 8px); }
+.menu-section { display: grid; gap: 4px; padding: 6px 4px; }
+.menu-section + .menu-section { border-top: 1px solid var(--neutral-4); }
+.menu-check { grid-template-columns: auto 1fr; align-items: center; gap: 8px; color: var(--neutral-10); }
+.menu-note { font-size: .75rem; color: var(--neutral-7); }
+.panel-backdrop { position: fixed; inset: 56px 0 0 0; background: rgb(0 0 0 / .35); z-index: 25; }
+
+.card { background: var(--neutral-2) var(--panel-bg-fill); border: 1px solid var(--neutral-4); border-radius: 10px; padding: 20px; }
+
+/* ── About ──────────────────────────────────────────────────────────── */
+.modal-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / .55); display: grid; place-items: center; z-index: 100; padding: 16px; }
+.modal { width: min(380px, 100%); background: var(--neutral-2) var(--panel-bg-fill); border: 1px solid var(--neutral-5); border-radius: 10px; padding: 24px; display: grid; gap: 12px; }
+.about { width: min(640px, 100%); max-height: 85vh; overflow-y: auto; gap: 8px; }
+.about p { margin: 0; }
+.about h3 { margin: 10px 0 0; }
+.about-head { display: flex; align-items: center; justify-content: space-between; }
+.about-head h2 { margin: 0; }
+
+/* ── Readability ────────────────────────────────────────────────────── */
+/* links inside text are underlined, so they do not rely on colour alone (WCAG 1.4.1) */
+.about a { text-decoration: underline; text-underline-offset: 2px; }
+.input::placeholder { color: var(--neutral-8); opacity: 1; }
+
+/* ── Narrow screens ─────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  /* the right panel floats over the main panel instead of taking a column */
+  .workspace, .workspace.no-right { grid-template-columns: var(--left-w) minmax(0, 1fr); }
+  .workspace.no-left, .workspace.no-left.no-right { grid-template-columns: minmax(0, 1fr); }
+  .right-panel { position: fixed; right: 0; top: 56px; bottom: 0; width: min(var(--right-w), 92vw); z-index: 30; box-shadow: -12px 0 32px rgb(0 0 0 / .35); }
+}
+@media (max-width: 720px) {
+  .workspace, .workspace.no-left, .workspace.no-right, .workspace.no-left.no-right { grid-template-columns: minmax(0, 1fr); }
+  .left-panel { position: fixed; left: 0; top: 56px; bottom: 0; width: min(300px, 88vw); z-index: 30; box-shadow: 12px 0 32px rgb(0 0 0 / .35); }
+  .header { gap: 8px; padding: 0 6px 0 12px; }
+  .brand-name { font-size: 1.1rem; }
+  .brand-tagline, .hide-narrow { display: none; }
+  .settings-header { right: -76px; width: min(300px, calc(100vw - 16px)); max-height: calc(100dvh - 72px); overflow-y: auto; }
+}
+

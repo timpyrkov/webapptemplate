@@ -1,0 +1,45 @@
+/* Project styles: the Solar System demo. Uses the layout's tokens (--neutral-*, --primary-*, ...). */
+.stage { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.sky { position: relative; flex: 1; min-height: 200px; overflow: hidden; }
+.sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+/* every control is "caption ... value" over its slider, so all sliders share one line */
+.playback { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 180px) minmax(0, 150px); align-items: center;
+  gap: 10px 20px; padding: 10px 16px 12px; border-top: 1px solid var(--neutral-4); background: var(--bar-fill); }
+.playback-control { display: grid; gap: 4px; min-width: 0; }
+.control-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; line-height: 1.2; }
+.control-head .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.readout { font-family: var(--font-mono), ui-monospace, monospace; font-size: .75rem; color: var(--neutral-9); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@container (max-width: 640px) {
+  /* time bar on the first row, speed and zoom under it; the button spans both rows */
+  .playback { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
+  .play-btn { grid-row: 1 / 3; }
+  .control-time { grid-column: 2 / -1; }
+}
+.body-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+/* each card: a bar in the body's colour (--body) on its left edge */
+.body-card { width: 100%; text-align: left; display: grid; gap: 3px; padding: 10px 12px 10px 10px; font: inherit; color: var(--neutral-10); cursor: pointer;
+  background: var(--grad-field); border: 1px solid var(--neutral-4); border-left: 4px solid var(--body); border-radius: var(--radius); }
+.body-card:hover { border-color: var(--neutral-6); border-left-color: var(--body); background: var(--grad-raised-hover); }
+.body-card.active { border-color: var(--primary-3); border-left-color: var(--body); box-shadow: 0 0 0 1px var(--primary-3); }
+.body-card.moon { padding: 7px 10px 7px 8px; }
+/* moons: a tree hanging from the planet's colour bar, drawn in the planet's colour (--tree) */
+.moon-list { list-style: none; margin: 6px 0 0; padding: 0 0 0 18px; display: grid; gap: 6px; }
+.moon-list > li { position: relative; }
+.moon-list > li::before, .moon-list > li::after { content: ""; position: absolute; left: -17px; pointer-events: none; }
+/* trunk: down past this moon to the next one (not after the last) */
+.moon-list > li:not(:last-child)::before { top: -6px; bottom: 0; border-left: 2px solid var(--tree); }
+/* branch: an elbow from the trunk into this card, level with its name */
+.moon-list > li::after { top: -6px; height: 23px; width: 15px; border-left: 2px solid var(--tree); border-bottom: 2px solid var(--tree); border-bottom-left-radius: 7px; }
+.body-head { display: flex; align-items: center; gap: 8px; }
+.body-head strong { color: var(--neutral-12); font-size: .9rem; }
+.body-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--body); }
+.body-type { margin-left: auto; }
+.body-desc { margin: 0; font-size: .8rem; color: var(--neutral-9); }
+.settings-group { display: grid; gap: 10px; padding: 10px 4px; }
+.settings-group + .settings-group { border-top: 1px solid var(--neutral-4); }
+.setting-slider { display: grid; gap: 6px; }
+.facts-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.facts-table th { text-align: left; font-weight: 400; color: var(--neutral-8); padding: 3px 8px 3px 0; }
+.facts-table td { text-align: right; color: var(--neutral-11); font-variant-numeric: tabular-nums; padding: 3px 0; }
+.selected-name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; }
+
