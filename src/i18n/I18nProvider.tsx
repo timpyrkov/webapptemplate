@@ -36,6 +36,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
     // Web Components with their own text (calendar month and day names) listen for this
     document.dispatchEvent(new CustomEvent("language-changed", { detail: { lang } }));
+    // the language can change the interface font (Latin-only fonts), so canvas controls redraw
+    document.dispatchEvent(new CustomEvent("palette-changed"));
   }, [lang]);
   const setLang = useCallback((l: Lang) => language.write(l), []);
 

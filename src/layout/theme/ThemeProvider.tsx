@@ -5,8 +5,10 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { createStoredValue, storageKey } from "@/layout/lib/storedValue";
+import { DEFAULT_FONT, FONT_ORDER, FONTS, isFont, type FontKey } from "@/layout/fonts";
 import { DEFAULT_STYLE, isStyle, STYLE_ORDER, type StyleKey } from "@/layout/styles";
-import { DEFAULT_PALETTE, PALETTES, PALETTE_I18N, PALETTE_ORDER } from "./palettes.js";
+import { DEFAULT_MODE, DEFAULT_PALETTE_CHOICE, PALETTE_CHOICES } from "./choices";
+import { PALETTES, PALETTE_I18N } from "./palettes.js";
 import { createPalette } from "./palette_tools.js";
 import type { NameCategory, PaletteKey, PaletteVariant } from "./palette";
 
@@ -24,6 +26,9 @@ interface ThemeCtx {
   /** Visual style (src/layout/styles): flat, gradient, volume, glow, or whichever are listed. */
   style: StyleKey; setStyle: (s: StyleKey) => void;
   styleOrder: StyleKey[];
+  /** Interface font (src/layout/fonts). */
+  font: FontKey; setFont: (f: FontKey) => void;
+  fontOrder: FontKey[];
 }
 
 const Ctx = createContext<ThemeCtx | null>(null);
@@ -85,46 +90,56 @@ function applyTokens(v: PaletteVariant, mode: Mode) {
   root.style.colorScheme = mode;
 }
 
-interface Theme { palette: PaletteKey; mode: Mode; style: StyleKey }
-const DEFAULT_THEME: Theme = { palette: DEFAULT_PALETTE, mode: "dark", style: DEFAULT_STYLE };
+interface Theme { palette: PaletteKey; mode: Mode; style: StyleKey; font: FontKey }
+/** The palettes offered (src/layout/theme/choices.ts), unknown keys dropped. */
+const OFFERED: PaletteKey[] = PALETTE_CHOICES.filter((k) => PALETTES[k]);
+const DEFAULT_PALETTE: PaletteKey = OFFERED.includes(DEFAULT_PALETTE_CHOICE) ? DEFAULT_PALETTE_CHOICE : OFFERED[0];
+const DEFAULT_THEME: Theme = { palette: DEFAULT_PALETTE, mode: DEFAULT_MODE, style: DEFAULT_STYLE, font: DEFAULT_FONT };
 
-/** Saved palette, mode and style, each checked, else the defaults. Nothing is written until the
+/** Saved palette, mode, style and font, each checked, else the defaults. Nothing is written until the
  *  user changes something, so defaults never overwrite a saved choice. */
 const theme = createStoredValue<Theme>(STORAGE, (raw) => {
   try {
     const saved = JSON.parse(raw || "null");
     return {
-      palette: saved?.palette && PALETTES[saved.palette] ? saved.palette : DEFAULT_THEME.palette,
+      palette: OFFERED.includes(saved?.palette) ? saved.palette : DEFAULT_THEME.palette,
       mode: saved?.mode === "light" || saved?.mode === "dark" ? saved.mode : DEFAULT_THEME.mode,
       style: isStyle(saved?.style) ? saved.style : DEFAULT_THEME.style,
+      font: isFont(saved?.font) ? saved.font : DEFAULT_THEME.font,
     };
   } catch { return DEFAULT_THEME; }
 }, DEFAULT_THEME);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const current = theme.use();
-  const { palette, mode, style } = current;
+  const { palette, mode, style, font } = current;
 
   useEffect(() => {  // write the token layer to :root whenever palette, mode or style changes
     const p = PALETTES[palette] ?? PALETTES[DEFAULT_PALETTE];
     const result = createPalette({ main: p.main, seeds: p.accents, ...GEN });
     applyTokens(mode === "dark" ? result.darkTinted : result.lightTinted, mode);
     document.documentElement.dataset.style = style;
-    // canvas-drawn controls cache colours in JS; this tells them to re-read and redraw
-    document.dispatchEvent(new CustomEvent("palette-changed"));
-  }, [palette, mode, style]);
+    document.documentElement.dataset.font = font;
+    // canvas-drawn controls cache colours and fonts in JS; this tells them to re-read and redraw,
+    // now and again once a web font has loaded (canvas text does not re-render by itself)
+    const redraw = () => document.dispatchEvent(new CustomEvent("palette-changed"));
+    redraw();
+    const face = FONTS[font].load;
+    if (face && document.fonts) document.fonts.load(face).then(redraw, () => {});
+  }, [palette, mode, style, font]);
 
   const save = useCallback((changes: Partial<Theme>) => theme.write(JSON.stringify({ ...theme.get(), ...changes })), []);
-  const setPalette = useCallback((k: PaletteKey) => { if (PALETTES[k]) save({ palette: k }); }, [save]);
+  const setPalette = useCallback((k: PaletteKey) => { if (OFFERED.includes(k)) save({ palette: k }); }, [save]);
   const setMode = useCallback((m: Mode) => save({ mode: m }), [save]);
   const toggleMode = useCallback(() => save({ mode: theme.get().mode === "dark" ? "light" : "dark" }), [save]);
   const setStyle = useCallback((s: StyleKey) => { if (isStyle(s)) save({ style: s }); }, [save]);
+  const setFont = useCallback((f: FontKey) => { if (isFont(f)) save({ font: f }); }, [save]);
 
   const value = useMemo<ThemeCtx>(() => ({
-    palette, setPalette, mode, setMode, toggleMode, paletteOrder: PALETTE_ORDER,
+    palette, setPalette, mode, setMode, toggleMode, paletteOrder: OFFERED,
     paletteName: (key, lang, category = "gems") => getPaletteName(key, category, lang),
-    style, setStyle, styleOrder: STYLE_ORDER,
-  }), [palette, mode, style, setPalette, setMode, toggleMode, setStyle]);
+    style, setStyle, styleOrder: STYLE_ORDER, font, setFont, fontOrder: FONT_ORDER,
+  }), [palette, mode, style, font, setPalette, setMode, toggleMode, setStyle, setFont]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

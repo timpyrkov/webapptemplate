@@ -14,6 +14,7 @@ export const project: Project = {
     title: "Web App Template",
     description: "Template web UI layout: header, side panels, footer, languages, palettes, dark and light themes.",
   },
+  sourceUrl: "https://github.com/timpyrkov/webapptemplate",
   Provider: SimulationProvider,
   Main: MainView,
   Left: BodyList,

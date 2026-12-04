@@ -27,6 +27,8 @@ export interface PanelOptions {
 export interface Project {
   /** Page title, description and so on, merged over the layout's defaults. */
   metadata?: Metadata;
+  /** Source code link shown at the bottom of About; leave out for none. */
+  sourceUrl?: string;
   /** State shared by the main view and the side panels; wraps the whole workspace. */
   Provider?: ComponentType<{ children: ReactNode }>;
   /** Content of the main panel. */

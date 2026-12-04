@@ -4,6 +4,7 @@ import "@/layout/layout.css";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { AppShell } from "@/layout/AppShell";
 import { ShellProvider } from "@/layout/ShellProvider";
+import { DEFAULT_FONT } from "@/layout/fonts";
 import { DEFAULT_STYLE } from "@/layout/styles";
 import { ThemeProvider } from "@/layout/theme/ThemeProvider";
 import { project } from "@/project";
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" data-style={DEFAULT_STYLE} className={`${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-style={DEFAULT_STYLE} data-font={DEFAULT_FONT} className={`${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
       <body>
         <ThemeProvider>
           <I18nProvider>

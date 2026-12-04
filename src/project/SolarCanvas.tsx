@@ -126,7 +126,7 @@ export function SolarCanvas() {
         }
         if (settings.labels && (b.kind !== "moon" || b.id === selected)) {
           ctx.fillStyle = b.id === selected ? accent : labelCol;
-          ctx.font = `${b.kind === "moon" ? 10 : 11}px ${css.getPropertyValue("--font-sans") || "system-ui"}, system-ui, sans-serif`;
+          ctx.font = `${b.kind === "moon" ? 10 : 11}px ${css.getPropertyValue("--font-ui") || "system-ui"}, system-ui, sans-serif`;
           ctx.fillText(t(`demo.body.${b.id}.name`), x + r + 4, y - r - 2);
         }
         out.push({ id: b.id, x, y, r });

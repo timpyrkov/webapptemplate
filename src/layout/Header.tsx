@@ -30,13 +30,15 @@ export function Header({ bare = false }: { bare?: boolean }) {
             </select>
           </label>
         )}
-        <label className="control-select hide-narrow" title={t("nav.palette")}>
-          <span className="palette-dot" aria-hidden />
-          <select className="select select-bare" aria-label={t("nav.palette")} value={palette}
-            onChange={(e) => setPalette(e.target.value)}>
-            {paletteOrder.map((k) => <option key={k} value={k}>{paletteName(k, lang)}</option>)}
-          </select>
-        </label>
+        {paletteOrder.length > 1 && (
+          <label className="control-select hide-narrow" title={t("nav.palette")}>
+            <span className="palette-dot" aria-hidden />
+            <select className="select select-bare" aria-label={t("nav.palette")} value={palette}
+              onChange={(e) => setPalette(e.target.value)}>
+              {paletteOrder.map((k) => <option key={k} value={k}>{paletteName(k, lang)}</option>)}
+            </select>
+          </label>
+        )}
         <button className="icon-btn" onClick={toggleMode} aria-label={t("nav.theme")}
           title={mode === "dark" ? t("theme.light") : t("theme.dark")}>
           {mode === "dark" ? <Moon size={18} /> : <Sun size={18} />}
