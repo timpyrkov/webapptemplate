@@ -48,7 +48,7 @@
   "demo.time": "{y}년 {d}일",
   "demo.timeline": "시간",
   "demo.speed": "속도",
-  "demo.speed.value": "초당 {n}일",
+  "demo.speed.value": "×{n}",
   "demo.zoom": "확대/축소",
   "demo.show.orbits": "궤도 표시",
   "demo.show.moons": "위성 표시",

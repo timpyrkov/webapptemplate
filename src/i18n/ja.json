@@ -48,7 +48,7 @@
   "demo.time": "{y}年目 {d}日目",
   "demo.timeline": "時間",
   "demo.speed": "速度",
-  "demo.speed.value": "毎秒{n}日",
+  "demo.speed.value": "×{n}",
   "demo.zoom": "ズーム",
   "demo.show.orbits": "軌道を表示",
   "demo.show.moons": "衛星を表示",

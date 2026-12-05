@@ -18,7 +18,11 @@ const PLAY_SIZE = { "--btn-padding": "11px" } as CSSProperties;
 const OWN_KEYS = "input, select, textarea, button, [contenteditable], push-button, range-slider, vertical-slider, check-box, radio-button, toggle-switch, segmented-control, text-field, rotary-knob, date-calendar, color-picker";
 
 // Speed and zoom sliders are logarithmic.
-const SPEED_LOG = [-1, 3.5];  // 0.1 .. ~3160 days per second
+/** Speed: ×1 (1 day per second) .. ×10000, one equal step per decade (as in dashboards-core). */
+const SPEED_LOG = [0, 4];
+const SPEED_TICKS = ["1", "10", "100", "1k", "10k"];
+/** Within ±0.04 of a decade (about ±10 %) the thumb sticks to it: ×1000, not ×955 or ×1045. */
+const snapDecade = (v: number) => (Math.abs(v - Math.round(v)) < 0.04 ? Math.round(v) : v);
 const ZOOM_LOG = [Math.log10(0.5), Math.log10(12)];
 
 function Control({ label, value, className = "", children }: { label: string; value: string; className?: string; children: ReactNode }) {
@@ -56,9 +60,12 @@ export function PlaybackBar() {
       <Control label={t("demo.timeline")} value={t("demo.time", { y: year, d: day })} className="control-time">
         <Slider aria-label={t("demo.timeline")} min={0} max={MAX_DAYS} step={1} value={days} onChange={setTime} />
       </Control>
-      <Control label={t("demo.speed")} value={t("demo.speed.value", { n: n(speed, speed < 10 ? 1 : 0) })}>
-        <Slider aria-label={t("demo.speed")} min={SPEED_LOG[0]} max={SPEED_LOG[1]} step={0.01} value={Math.log10(speed)}
-          onChange={(v) => setSpeed(10 ** v)} />
+      <Control label={t("demo.speed")} value={t("demo.speed.value", { n: n(speed, speed < 10 ? 1 : 0) })} className="control-speed">
+        <Slider aria-label={t("demo.speed")} min={SPEED_LOG[0]} max={SPEED_LOG[1]} step={0.001} value={Math.log10(speed)}
+          onChange={(v) => setSpeed(10 ** snapDecade(v))} />
+        <span className="ticks" aria-hidden>
+          {SPEED_TICKS.map((label, i) => <span key={label} style={{ "--t": i } as CSSProperties}>{label}</span>)}
+        </span>
       </Control>
       <Control label={t("demo.zoom")} value={`${n(zoom, zoom < 10 ? 1 : 0)}×`}>
         <Slider aria-label={t("demo.zoom")} min={ZOOM_LOG[0]} max={ZOOM_LOG[1]} step={0.01} value={Math.log10(zoom)}

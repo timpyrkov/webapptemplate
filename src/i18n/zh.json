@@ -48,7 +48,7 @@
   "demo.time": "第 {y} 年,第 {d} 天",
   "demo.timeline": "时间",
   "demo.speed": "速度",
-  "demo.speed.value": "每秒 {n} 天",
+  "demo.speed.value": "×{n}",
   "demo.zoom": "缩放",
   "demo.show.orbits": "显示轨道",
   "demo.show.moons": "显示卫星",

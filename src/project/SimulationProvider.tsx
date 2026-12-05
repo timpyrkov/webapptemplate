@@ -11,13 +11,13 @@ import { MAX_DAYS } from "./bodies";
 
 export interface SimSettings { orbits: boolean; moons: boolean; labels: boolean; size: number }
 export const DEFAULT_SETTINGS: SimSettings = { orbits: true, moons: true, labels: true, size: 1 };
-export const DEFAULT_SPEED = 30;  // days per second
+export const DEFAULT_SPEED = 1000;  // ×1000: days per second
 export const DEFAULT_ZOOM = 1;
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
 /** View settings saved in this browser; playback, time and selection start fresh on every visit. */
 const saved = createStoredSettings("demo", { ...DEFAULT_SETTINGS, speed: DEFAULT_SPEED, zoom: DEFAULT_ZOOM }, (v) => ({
-  ...v, size: clamp(v.size, 0.5, 3), speed: clamp(v.speed, 0.1, 3200), zoom: clamp(v.zoom, 0.5, 12),
+  ...v, size: clamp(v.size, 0.5, 3), speed: clamp(v.speed, 1, 10000), zoom: clamp(v.zoom, 0.5, 12),
 }));
 
 interface SimCtx {

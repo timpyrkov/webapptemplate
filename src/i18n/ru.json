@@ -48,7 +48,7 @@
   "demo.time": "Год {y}, день {d}",
   "demo.timeline": "Время",
   "demo.speed": "Скорость",
-  "demo.speed.value": "{n} дн./с",
+  "demo.speed.value": "×{n}",
   "demo.zoom": "Масштаб",
   "demo.show.orbits": "Показывать орбиты",
   "demo.show.moons": "Показывать спутники",

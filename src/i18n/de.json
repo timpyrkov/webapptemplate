@@ -48,7 +48,7 @@
   "demo.time": "Jahr {y}, Tag {d}",
   "demo.timeline": "Zeit",
   "demo.speed": "Tempo",
-  "demo.speed.value": "{n} Tage/s",
+  "demo.speed.value": "×{n}",
   "demo.zoom": "Zoom",
   "demo.show.orbits": "Bahnen zeigen",
   "demo.show.moons": "Monde zeigen",
