@@ -45,6 +45,8 @@
   "demo.canvas": "太陽・惑星・衛星のアニメーション",
   "demo.play": "再生",
   "demo.pause": "一時停止",
+  "demo.prevRoll": "前の新年の直前へ戻る",
+  "demo.nextRoll": "次の新年の直前へ進む",
   "demo.time": "{y}年目 {d}日目",
   "demo.timeline": "時間",
   "demo.speed": "速度",

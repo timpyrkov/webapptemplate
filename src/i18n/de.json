@@ -45,6 +45,8 @@
   "demo.canvas": "Animation der Sonne, der Planeten und Monde",
   "demo.play": "Abspielen",
   "demo.pause": "Pause",
+  "demo.prevRoll": "Zurück bis kurz vor das vorige Neujahr",
+  "demo.nextRoll": "Vor bis kurz vor das nächste Neujahr",
   "demo.time": "Jahr {y}, Tag {d}",
   "demo.timeline": "Zeit",
   "demo.speed": "Tempo",

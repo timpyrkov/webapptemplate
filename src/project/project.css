@@ -4,21 +4,21 @@
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
 /* every control is "caption ... value" over its slider, so all sliders share one line */
 .playback { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 180px) minmax(0, 150px); align-items: center;
-  gap: 10px 20px; padding: 10px 16px 12px; border-top: 1px solid var(--neutral-4); background: var(--bar-fill); }
-.playback-control { display: grid; gap: 4px; min-width: 0; }
+  gap: 20px 20px; padding: 10px 16px 22px; border-top: 1px solid var(--neutral-4); background: var(--bar-fill); }
+.playback-control { display: grid; gap: 4px; min-width: 0; position: relative; }
+.play-btns { display: flex; align-items: center; gap: 8px; }
 .control-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; line-height: 1.2; }
 .control-head .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* decade marks under the speed slider, at the thumb's centre for ×1 … ×10000; laid over the bar's
-   bottom padding so the sliders stay on one line */
-.control-speed { position: relative; }
-.ticks { position: absolute; left: 0; right: 0; top: 100%; height: 1em; pointer-events: none;
+/* marks under the sliders (years, speed decades, zoom steps), at the thumb's centre for each value;
+   laid over the bar's bottom padding so the sliders stay on one line. --t = 0..1 along the track */
+.ticks { position: absolute; left: 0; right: 0; top: calc(100% + 7px); height: 1em; pointer-events: none;
   font-family: var(--font-mono), ui-monospace, monospace; font-size: .58rem; line-height: 1; color: var(--neutral-7); }
-.ticks span { position: absolute; left: calc(var(--t) * 25%); transform: translateX(-50%); }
+.ticks span { position: absolute; left: calc(var(--t) * 100%); transform: translateX(-50%); }
 .readout { font-family: var(--font-mono), ui-monospace, monospace; font-size: .75rem; color: var(--neutral-9); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @container (max-width: 640px) {
   /* time bar on the first row, speed and zoom under it; the button spans both rows */
   .playback { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
-  .play-btn { grid-row: 1 / 3; }
+  .play-btns { grid-row: 1 / 3; }
   .control-time { grid-column: 2 / -1; }
 }
 .body-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

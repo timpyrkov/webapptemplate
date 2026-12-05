@@ -45,6 +45,8 @@
   "demo.canvas": "Animazione del Sole, dei pianeti e delle lune",
   "demo.play": "Avvia",
   "demo.pause": "Pausa",
+  "demo.prevRoll": "Indietro, poco prima del Capodanno precedente",
+  "demo.nextRoll": "Avanti, poco prima del prossimo Capodanno",
   "demo.time": "Anno {y}, giorno {d}",
   "demo.timeline": "Tempo",
   "demo.speed": "Velocità",

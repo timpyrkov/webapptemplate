@@ -45,6 +45,8 @@
   "demo.canvas": "태양, 행성, 위성의 애니메이션",
   "demo.play": "재생",
   "demo.pause": "일시정지",
+  "demo.prevRoll": "이전 새해 직전으로 되감기",
+  "demo.nextRoll": "다음 새해 직전으로 빨리 감기",
   "demo.time": "{y}년 {d}일",
   "demo.timeline": "시간",
   "demo.speed": "속도",

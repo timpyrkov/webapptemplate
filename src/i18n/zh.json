@@ -45,6 +45,8 @@
   "demo.canvas": "太阳、行星和卫星的动画",
   "demo.play": "播放",
   "demo.pause": "暂停",
+  "demo.prevRoll": "后退到上一个新年之前",
+  "demo.nextRoll": "前进到下一个新年之前",
   "demo.time": "第 {y} 年,第 {d} 天",
   "demo.timeline": "时间",
   "demo.speed": "速度",
