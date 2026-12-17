@@ -53,5 +53,7 @@ export const BODIES: Body[] = [
 export const BODY = Object.fromEntries(BODIES.map((b) => [b.id, b])) as Record<string, Body>;
 /** Scene radius that must fit in the canvas: Neptune's orbit plus a margin. */
 export const SCENE_RADIUS = 385;
+/** Days in a year. */
+export const YEAR = 365.25;
 /** Length of the time bar: one Neptune year. */
 export const MAX_DAYS = BODY.neptune.period;

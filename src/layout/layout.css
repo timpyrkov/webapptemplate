@@ -98,6 +98,11 @@ h3 { font-size: 1.05rem; }
 .panel-heading { padding: 12px 14px 6px; flex-shrink: 0; }
 .panel-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 10px 12px; }
 
+/* a line over a slider: caption ... value (the animation bar, settings) */
+.control-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; line-height: 1.2; }
+.control-head .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.readout { font-family: var(--font-mono), ui-monospace, monospace; font-size: .75rem; color: var(--neutral-9); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* ── Buttons, inputs ────────────────────────────────────────────────── */
 .btn, .select, .input {
   font: inherit; font-size: .875rem; color: var(--neutral-11);

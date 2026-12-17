@@ -1,8 +1,8 @@
 "use client";
 /**
  * The controls from webappcontrols as React components. They follow the palette, dark/light
- * theme and the active style (src/layout/styles) automatically. Optional module: delete
- * src/controls (and src/app/controls) if a project does not use them.
+ * theme and the active style (src/layout/styles) automatically. The animation bar
+ * (src/layout/playback) uses the button and the slider; the other controls are optional.
  *
  * Values are controlled: pass `value` / `checked` and update it in `onChange`.
  */

@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { sweepPerFrame } from "@/layout/lib/animation";
+import { usePlaybackTime } from "@/layout/playback";
 import { useTheme } from "@/layout/theme/ThemeProvider";
 import { BODIES, BODY, SCENE_RADIUS, type Body } from "./bodies";
-import { useSimTime, useSimulation } from "./SimulationProvider";
+import { useSimulation } from "./SimulationProvider";
 
 interface Drawn { id: string; x: number; y: number; r: number }
 
@@ -24,7 +25,7 @@ export function SolarCanvas() {
   const { t } = useI18n();
   const { palette, mode } = useTheme();
   const { selected, setSelected, settings, zoom } = useSimulation();
-  const time = useSimTime();
+  const { time: days, step } = usePlaybackTime();
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawn = useRef<Drawn[]>([]);
@@ -75,14 +76,14 @@ export function SolarCanvas() {
         const parent = b.parent ? pos[b.parent] : pos.sun;
         if (b.kind === "planet") orbitR = b.orbit * scale;
         if (b.kind === "moon") orbitR = (BODY[b.parent!].radius + b.orbit) * bodyScale;
-        const a = angle(b, time.days);
+        const a = angle(b, days);
         if (b.kind !== "star") {
           x = parent.x + orbitR * Math.cos(a);
           y = parent.y - orbitR * Math.sin(a);
         }
         pos[b.id] = { x, y };
         // Faster than the eye can follow at this frame rate: smear along the path swept since the last frame.
-        const sweep = sweepPerFrame(b.period, time.frameDays);
+        const sweep = sweepPerFrame(b.period, step);
         const blurred = sweep > BLUR_FROM;
 
         if (settings.orbits && orbitR) {
@@ -134,7 +135,7 @@ export function SolarCanvas() {
       drawn.current = out;
     });
     return () => cancelAnimationFrame(frame);
-  }, [time, size, zoom, settings, selected, palette, mode, t]);
+  }, [days, step, size, zoom, settings, selected, palette, mode, t]);
 
   const onClick = (e: MouseEvent<HTMLCanvasElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
