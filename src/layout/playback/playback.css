@@ -15,4 +15,10 @@
   .playback { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row; }
   .play-btns { grid-row: 1 / 3; }
   .control-time, .control-time + .playback-control:last-child { grid-column: 2 / -1; }
+  /* two sliders share a row here: a caption too long for its column keeps its word and puts the value on the line under it,
+     and the sliders of one row stay level */
+  .playback { align-items: end; }
+  .play-btns { align-self: center; }
+  .playback .control-head { flex-wrap: wrap; row-gap: 2px; }
+  .playback .control-head .readout { margin-left: auto; }
 }
