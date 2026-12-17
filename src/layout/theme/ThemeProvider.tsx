@@ -23,7 +23,7 @@ interface ThemeCtx {
   mode: Mode; setMode: (m: Mode) => void; toggleMode: () => void;
   paletteOrder: PaletteKey[];
   paletteName: (key: PaletteKey, lang: string, category?: NameCategory) => string;
-  /** Visual style (src/layout/styles): flat, gradient, volume, glow, or whichever are listed. */
+  /** Visual style (src/layout/styles): one here, Flat. */
   style: StyleKey; setStyle: (s: StyleKey) => void;
   styleOrder: StyleKey[];
   /** Interface font (src/layout/fonts). */
@@ -84,8 +84,6 @@ function applyTokens(v: PaletteVariant, mode: Mode) {
   const accent = v.primary[Math.floor(M / 2)].hex;
   const [dark, light] = [v.neutrals[0].hex, v.neutrals[v.neutrals.length - 1].hex];
   s.setProperty("--on-accent", contrast(dark, accent) >= contrast(light, accent) ? dark : light);
-  // bevel edges (primary-light, ...) for the Volume and Glow styles
-  for (const t of v.extendedAccents ?? []) s.setProperty(`--${t.label}`, t.hex);
   root.dataset.theme = mode;
   root.style.colorScheme = mode;
 }

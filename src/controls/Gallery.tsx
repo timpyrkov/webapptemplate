@@ -1,6 +1,6 @@
 "use client";
 /**
- * Every control in one page (/controls), in the current palette, theme and style: a developer
+ * Every control in one page (/controls), in the current palette and theme: a developer
  * reference, so its captions are plain English rather than translated strings.
  */
 import { useState } from "react";
@@ -44,7 +44,7 @@ export function Gallery() {
     <div className="gallery">
       <header className="gallery-intro">
         <h1>Controls</h1>
-        <p className="muted">All controls from <code>src/controls</code> in the current palette, theme and style (⚙ menu). Remove the folder if a project does not need them.</p>
+        <p className="muted">All controls from <code>src/controls</code> in the current palette and theme (⚙ menu). This page is a reference: remove it if a project does not need it.</p>
       </header>
       <div className="gallery-grid">
         <Card title="Push button">

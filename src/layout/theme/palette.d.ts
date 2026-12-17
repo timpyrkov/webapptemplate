@@ -5,8 +5,6 @@ export interface PaletteVariant {
   secondary: PaletteToken[];
   categories: PaletteToken[];
   notifications: Record<"error" | "warning" | "success" | "note" | "message", PaletteToken>;
-  /** primary-light, primary-dark, secondary-light, secondary-dark: bevel edges in the Volume and Glow styles */
-  extendedAccents: PaletteToken[];
 }
 export interface PaletteResult {
   darkTinted: PaletteVariant; lightTinted: PaletteVariant;

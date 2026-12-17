@@ -94,7 +94,3 @@
   --panel-bg-fill: none;
   --bar-fill: var(--neutral-2);
 }
-/* plain accent text instead of a gradient */
-:root[data-style="flat"] .brand-name {
-  background: none; -webkit-text-fill-color: currentColor; color: var(--primary-3);
-}
