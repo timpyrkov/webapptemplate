@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page loads nothing from outside, and this line makes the browser hold it to that. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Web App Template</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23da891c' stroke-width='4'/%3E%3C/svg%3E">
+
+<!--
+  One file, no build, no server: open it with a double click.
+
+  A new animation is made by changing three sections:
+    1  TEXTS          every word on the page, English and Russian
+    2  SETTINGS       the record (length, resets, speed), the options and the legend
+    3  YOUR DRAWING   the picture at a given moment
+  Section 4 is THE FRAME: header, panels, animation bar, colours. Do not touch it.
+-->
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════════════
+   1  TEXTS
+   Both languages have the same keys. {drift} and {every} are options from
+   section 2; any option can stand in a text like this.
+   ═══════════════════════════════════════════════════════════════════════ */
+const TEXTS = {
+  en: {
+    "name": "Web App Template",
+    "tagline": "One file, no build. Demo: a daily rhythm that drifts and resets (made-up data).",
+    "about": "About Web App Template",
+    "about.body": "A template for small animations in one HTML file. The demo draws an actogram: one row is one day, and bars show when there was activity. The inner day of this rhythm is longer than 24 hours, so it drifts, and from time to time it is reset.",
+    "about.note": "The data of the demo are made up by a formula. Nothing here was measured, and it is not medical advice. The page sends nothing anywhere: your choices are kept only in this browser.",
+    "footer": "Example with made-up data. Your choices are kept only in this browser; nothing is sent anywhere.",
+    "footer.more": "About",
+    "left": "What you see",
+    "right": "Settings",
+    "canvas": "Animated actogram, one row per day",
+
+    "legend.activity": "Activity",
+    "legend.activity.text": "One row is one day, midnight to midnight. One bar is 15 minutes.",
+    "legend.drift": "Drift",
+    "legend.drift.text": "The inner day is {drift} minutes longer than 24 hours, so the activity starts later every day.",
+    "legend.reset": "Reset",
+    "legend.reset.text": "Every {every} days the rhythm returns to its usual time, and the drift starts again.",
+    "legend.quiet": "Usual quiet time",
+    "legend.quiet.text": "The shaded columns, from 23 to 7 o'clock.",
+
+    "option.drift": "Drift per day", "option.drift.unit": "min",
+    "option.every": "Days between resets", "option.every.unit": "",
+    "option.line": "Show the drift line",
+    "option.double": "Two days in a row",
+    "fact.day": "Day", "fact.clock": "Time of day", "fact.late": "Rhythm is late by", "fact.next": "Until the next reset",
+    "hours": "{h} h {m} min", "days": "{d} d {h} h",
+    "moment": "Day {d}, {clock}",
+    "reset": "reset",
+
+    "play": "Play", "pause": "Pause", "back": "Back to just before the previous reset", "forward": "Forward to just before the next reset",
+    "time": "Time", "speed": "Speed", "now": "Now", "restore": "Reset settings", "close": "Close",
+    "language": "Language", "palette": "Palette", "theme": "Switch light or dark theme",
+    "toggle.left": "Show or hide the left panel", "toggle.right": "Show or hide the right panel",
+  },
+  ru: {
+    "name": "Web App Template",
+    "tagline": "Один файл, без сборки. Демо: суточный ритм, который сдвигается и сбрасывается (данные придуманы).",
+    "about": "О Web App Template",
+    "about.body": "Шаблон небольших анимаций в одном HTML-файле. Демо рисует актограмму: в одной строке один день, столбики показывают, когда была активность. Внутренние сутки этого ритма длиннее 24 часов, поэтому он сдвигается, а время от времени сбрасывается.",
+    "about.note": "Данные демо придуманы по формуле. Здесь ничего не измерено, и это не медицинский совет. Страница никуда ничего не отправляет: ваш выбор хранится только в этом браузере.",
+    "footer": "Пример на придуманных данных. Ваш выбор хранится только в этом браузере, никуда ничего не отправляется.",
+    "footer.more": "Подробнее",
+    "left": "Что на рисунке",
+    "right": "Настройки",
+    "canvas": "Анимированная актограмма, одна строка на день",
+
+    "legend.activity": "Активность",
+    "legend.activity.text": "В одной строке один день, от полуночи до полуночи. В одном столбике 15 минут.",
+    "legend.drift": "Сдвиг",
+    "legend.drift.text": "Внутренние сутки длиннее 24 часов на {drift} мин, поэтому активность каждый день начинается позже.",
+    "legend.reset": "Сброс",
+    "legend.reset.text": "Раз в {every} дн. ритм возвращается к обычному времени, и сдвиг начинается снова.",
+    "legend.quiet": "Обычное тихое время",
+    "legend.quiet.text": "Закрашенные полосы, с 23 до 7 часов.",
+
+    "option.drift": "Сдвиг за день", "option.drift.unit": "мин",
+    "option.every": "Дней между сбросами", "option.every.unit": "",
+    "option.line": "Показывать линию сдвига",
+    "option.double": "Два дня в строке",
+    "fact.day": "День", "fact.clock": "Время суток", "fact.late": "Ритм опаздывает на", "fact.next": "До следующего сброса",
+    "hours": "{h} ч {m} мин", "days": "{d} дн. {h} ч",
+    "moment": "День {d}, {clock}",
+    "reset": "сброс",
+
+    "play": "Пуск", "pause": "Пауза", "back": "Назад, к моменту перед предыдущим сбросом", "forward": "Вперёд, к моменту перед следующим сбросом",
+    "time": "Время", "speed": "Скорость", "now": "Сейчас", "restore": "Сбросить настройки", "close": "Закрыть",
+    "language": "Язык", "palette": "Палитра", "theme": "Светлая или тёмная тема",
+    "toggle.left": "Показать или скрыть левую панель", "toggle.right": "Показать или скрыть правую панель",
+  },
+};
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   2  SETTINGS
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/** The unit of time is yours. Here it is a minute, so ×1 is one minute per second. */
+const DAY = 24 * 60;
+const DAYS = 60;
+
+/** The record. `o` holds the current values of the options below. */
+const RECORD = {
+  length: DAYS * DAY,
+  /** Moments of reset, in order: back and forward go from one to the next, and the time bar shows them. */
+  resets: (o) => Array.from({ length: Math.ceil(DAYS / o.every) - 1 }, (_, k) => (k + 1) * o.every * DAY),
+  /** Back and forward land this long before a reset, so that the reset itself is seen. */
+  lead: 12 * 60,
+  /** Range of the speed slider, in units per second, and the speed of a first visit. */
+  speed: { min: 1, max: 10000, start: 1000 },
+  /** The arrow keys move the time bar by this much. */
+  step: 60,
+  /** Marks under the time bar. */
+  marks: [0, 10, 20, 30, 40, 50, 60].map((d) => ({ at: d * DAY, label: String(d) })),
+  /** Text of a moment, shown above the time bar. */
+  caption: (time) => t("moment", { d: Math.floor(time / DAY) + 1, clock: clockText(time) }),
+};
+
+/** The right panel: a slider if there is a `min`, else a switch. Labels: "option.<key>" in section 1. */
+const OPTIONS = [
+  { key: "drift", min: 10, max: 60, step: 5, value: 40 },
+  { key: "every", min: 5, max: 20, step: 1, value: 12 },
+  { key: "line", value: true },
+  { key: "double", value: false },
+];
+
+/** The left panel: what the colours of the drawing mean. Texts: "legend.<key>" in section 1. */
+const LEGEND = [
+  { key: "activity", color: "--neutral-8" },
+  { key: "drift", color: "--primary-3" },
+  { key: "reset", color: "--neutral-12" },
+  { key: "quiet", color: "--neutral-4" },
+];
+
+/** First visit, and the name under which this page keeps the visitor's choices: one per project. */
+const START = { palette: "amber", theme: "dark" };
+const STORAGE = "webapptemplate.superlight";
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   3  YOUR DRAWING
+   The frame calls draw() for every frame with the moment to show. Compute
+   everything from `time`: then any speed, a jump and a move by hand all work.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── The rhythm (made up) ── */
+const BIN = 15;                       // one bar is 15 minutes
+const WAKE = 7, REST = 23;            // active from 7 to 23 hours of the inner day
+const innerDay = (o) => DAY + o.drift;
+/** Minutes since the last reset; the start of the record counts as one. */
+const sinceReset = (time, o) => time % (o.every * DAY);
+/** Hour of the inner day, 0 to 24. */
+const innerHour = (time, o) => ((sinceReset(time, o) % innerDay(o)) / innerDay(o)) * 24;
+/** Looks random, but is the same every time for the same number. */
+const scatter = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+/** Activity 0 to 1 in bar number i. */
+function activity(i, o) {
+  const h = innerHour((i + 0.5) * BIN, o);
+  return h > WAKE && h < REST ? 0.3 + 0.7 * scatter(i) : 0.08 * scatter(i);
+}
+const clockText = (time) => [Math.floor((time % DAY) / 60), Math.floor(time % 60)].map((n) => String(n).padStart(2, "0")).join(":");
+
+/**
+ * The picture at the moment `time`. `c` draws on the canvas in CSS pixels; `step` is the time covered by
+ * the last frame (0 when paused), `o` the options, color("--primary-3") a colour of the palette.
+ */
+function draw(c, { time, step, width, height, o, color }) {
+  const hours = o.double ? 48 : 24;
+  const left = 34, top = 28, w = width - left - 16, h = height - top - 12, row = h / DAYS;
+  const X = (minutes) => left + (minutes / (hours * 60)) * w;  // from the midnight where the row starts
+  const Y = (day) => top + day * row;
+  // with two days in a row, every day stands twice: in its own row and to the right of the day before
+  const places = o.double ? [[0, 0], [-1, DAY]] : [[0, 0]];
+
+  // usual quiet time, hours and days
+  c.font = "10px ui-monospace, Menlo, Consolas, monospace";
+  c.textBaseline = "middle";
+  for (let d = 0; d < hours / 24; d++) {
+    c.fillStyle = color("--neutral-3");
+    c.fillRect(X(d * DAY), top, X(WAKE * 60) - left, h);
+    c.fillRect(X(d * DAY + REST * 60), top, X((24 - REST) * 60) - left, h);
+  }
+  c.fillStyle = color("--neutral-7");
+  c.textAlign = "center";
+  for (let hour = 0; hour <= hours; hour += o.double && w < 500 ? 12 : 6) c.fillText(String(hour % 24 || (hour ? 24 : 0)), X(hour * 60), top - 12);
+  c.textAlign = "right";
+  for (const day of [1, 10, 20, 30, 40, 50, 60]) c.fillText(String(day), left - 8, Y(day - 0.5));
+
+  // activity up to this moment; the newest bar grows
+  const bars = time / BIN, barWidth = X(BIN) - left;
+  c.beginPath();
+  for (let i = 0; i < bars; i++) {
+    const day = Math.floor((i * BIN) / DAY), size = activity(i, o) * Math.min(1, bars - i) * row * 0.92;
+    for (const [up, right] of places) if (day + up >= 0) c.rect(X(((i * BIN) % DAY) + right), Y(day + up + 1) - size, barWidth * 0.8, size);
+  }
+  c.fillStyle = color("--neutral-8");
+  c.fill();
+
+  for (let from = 0; from <= time; from += o.every * DAY) {
+    const until = Math.min(from + o.every * DAY, time);
+    // the drift: from the start of activity of one day to the next
+    if (o.line) for (const [up, right] of places) {
+      c.beginPath();
+      let before = Infinity;
+      for (let at = from + (innerDay(o) * WAKE) / 24; at <= until; at += innerDay(o)) {
+        const day = Math.floor(at / DAY) + up, x = X((at % DAY) + right);
+        if (day < 0) continue;
+        if (x < before) c.moveTo(x, Y(day + 0.5)); else c.lineTo(x, Y(day + 0.5));
+        before = x;
+      }
+      c.strokeStyle = color("--primary-3"); c.lineWidth = 2; c.lineJoin = "round";
+      c.stroke();
+    }
+    // the reset
+    if (from > 0) {
+      const y = Y(from / DAY);
+      c.strokeStyle = c.fillStyle = color("--neutral-12"); c.lineWidth = 1;
+      c.setLineDash([5, 4]); c.beginPath(); c.moveTo(left, y); c.lineTo(left + w, y); c.stroke(); c.setLineDash([]);
+      c.textAlign = "left"; c.fillText(t("reset"), left + 5, y + 8);
+    }
+  }
+
+  // now: a line, with a trail as long as the way covered since the last frame (too fast to see: blur, do not jump)
+  const day = Math.min(Math.floor(time / DAY), DAYS - 1), minutes = time - day * DAY;
+  c.fillStyle = color("--primary-3");
+  for (const [up, right] of places) if (day + up >= 0) {
+    const x = X(minutes + right), start = X(Math.max(minutes - step, 0) + right);
+    c.globalAlpha = 0.35; c.fillRect(start, Y(day + up), x - start, row);
+    c.globalAlpha = 1; c.fillRect(x - 1, Y(day + up) - 2, 2, row + 4);
+  }
+}
+
+/** Live values for the right panel: [label in section 1, text]. Without any, return []. */
+function facts({ time, o }) {
+  const s = sinceReset(time, o), late = (s * o.drift) / innerDay(o), left = o.every * DAY - s;
+  return [
+    ["fact.day", String(Math.min(Math.floor(time / DAY) + 1, DAYS))],
+    ["fact.clock", clockText(time)],
+    ["fact.late", t("hours", { h: Math.floor(late / 60), m: Math.floor(late % 60) })],
+    ["fact.next", t("days", { d: Math.floor(left / DAY), h: Math.floor((left % DAY) / 60) })],
+  ];
+}
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     4  THE FRAME: do not touch
+     Look, page and behaviour, the same as in the light version of the template.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<style>
+:root { --font: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; --radius: 6px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--neutral-1); color: var(--neutral-11); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h2, h3, p { margin: 0; }
+h2, h3 { color: var(--neutral-12); font-size: 1rem; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--primary-1); outline-offset: 2px; }
+.eyebrow { font: .7rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--neutral-7); }
+.readout { font: .75rem/1.2 var(--mono); color: var(--neutral-9); white-space: nowrap; }
+.small { font-size: .8rem; color: var(--neutral-9); }
+
+/* header and footer */
+.app { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100vh; height: 100dvh; }
+.header { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--neutral-4); background: var(--neutral-2); }
+.brand { font-weight: 700; font-size: 1.35rem; color: var(--primary-3); white-space: nowrap; }
+.tagline { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font-size: .82rem; color: var(--neutral-8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tagline:hover { color: var(--neutral-11); }
+.controls, .pickers { display: flex; align-items: center; gap: 6px; }
+.pickers label { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; color: var(--neutral-8); }
+select { padding: 6px 8px; font-size: .875rem; color: var(--neutral-11); background: var(--neutral-1); border: 1px solid var(--neutral-5); border-radius: var(--radius); }
+select:hover { border-color: var(--neutral-7); }
+.dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--color, var(--primary-3)); }
+.icon { display: inline-flex; padding: 6px; border: 0; border-radius: var(--radius); background: none; color: var(--neutral-8); }
+.icon:hover { color: var(--neutral-12); background: var(--neutral-4); }
+.icon[aria-pressed="true"] { color: var(--primary-1); }
+[data-theme="dark"] .sun, [data-theme="light"] .moon { display: none; }
+.footer { padding: 7px 16px; text-align: center; font-size: .75rem; line-height: 1.4; color: var(--neutral-7); border-top: 1px solid var(--neutral-4); }
+.link { padding: 0; border: 0; background: none; color: var(--link); }
+.link:hover { text-decoration: underline; }
+
+/* panels */
+.workspace { position: relative; display: flex; min-height: 0; }
+.left-panel, .right-panel { flex: none; display: flex; flex-direction: column; background: var(--neutral-2); }
+.left-panel { width: 260px; border-right: 1px solid var(--neutral-4); }
+.right-panel { width: 320px; border-left: 1px solid var(--neutral-4); }
+.panel-title { padding: 20px 14px 8px; }
+.panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 12px; }
+.main-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.backdrop { position: absolute; inset: 0; z-index: 25; background: rgb(0 0 0 / .35); }
+.card { display: grid; gap: 3px; margin-bottom: 6px; padding: 10px 12px 10px 10px; background: var(--neutral-1); border: 1px solid var(--neutral-4); border-left: 4px solid var(--color); border-radius: var(--radius); }
+.card h3 { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.group { display: grid; gap: 12px; padding: 10px 4px; }
+.group + .group { border-top: 1px solid var(--neutral-4); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.head .eyebrow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.option { display: grid; gap: 6px; }
+.switch { display: flex; align-items: center; gap: 10px; font-size: .82rem; cursor: pointer; }
+.switch input { appearance: none; position: relative; flex: none; width: 42px; height: 24px; margin: 0; border: 1px solid var(--neutral-5); border-radius: 12px; background: var(--neutral-3); cursor: pointer; transition: background .15s; }
+.switch input::before { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--neutral-6); transition: left .15s; }
+.switch input:checked { background: var(--primary-3); border-color: var(--primary-3); }
+.switch input:checked::before { left: 21px; }
+.button { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 14px; line-height: 1; color: var(--neutral-12); background: var(--neutral-3); border: 1px solid var(--neutral-5); border-radius: var(--radius); }
+.button:hover { background: var(--neutral-5); border-color: var(--primary-3); }
+table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+th { padding: 3px 8px 3px 0; text-align: left; font-weight: 400; color: var(--neutral-8); }
+td { padding: 3px 0; text-align: right; color: var(--neutral-11); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* the drawing and the animation bar; every slider has its caption and value above it and marks under it */
+.drawing { position: relative; flex: 1; min-height: 200px; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bar { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 180px); align-items: center; gap: 20px; padding: 10px 16px 22px; background: var(--neutral-2); border-top: 1px solid var(--neutral-4); }
+.buttons { display: flex; align-items: center; gap: 8px; }
+.round { display: inline-flex; padding: 8px; border: 1px solid var(--neutral-5); border-radius: 50%; color: var(--neutral-12); background: var(--neutral-3); }
+.round svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+.round:hover { background: var(--neutral-5); border-color: var(--primary-3); }
+.round:active { transform: scale(.97); }
+#play { padding: 11px; }
+.round[aria-pressed="true"] { background: var(--primary-3); border-color: var(--primary-3); color: var(--neutral-1); }
+#play[aria-pressed="true"] .when-paused, #play[aria-pressed="false"] .when-playing { display: none; }
+.control { position: relative; display: grid; gap: 4px; min-width: 0; }
+/* a slider: the thumb's centre runs from 8 px to 8 px before the end; --t = 0..1 is its place, also for marks */
+input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 22px; margin: -8px 0; padding: 8px 0; border-radius: 3px / 11px; cursor: pointer;
+  background: linear-gradient(to right, var(--primary-3) calc(8px + var(--t) * (100% - 16px)), var(--neutral-4) 0) content-box; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border: 3px solid var(--primary-3); border-radius: 50%; background: var(--neutral-3); cursor: grab; }
+input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--primary-3); border-radius: 50%; background: var(--neutral-3); cursor: grab; }
+.marks { position: absolute; left: 8px; right: 8px; top: calc(100% + 7px); height: 1em; font: .58rem/1 var(--mono); color: var(--neutral-7); white-space: nowrap; pointer-events: none; }
+.marks span, .marks i { position: absolute; left: calc(var(--t) * 100%); transform: translateX(-50%); }
+.marks i { top: -11px; width: 2px; height: 8px; background: var(--neutral-12); }  /* a reset */
+
+dialog { width: min(640px, calc(100% - 32px)); padding: 24px; color: inherit; background: var(--neutral-2); border: 1px solid var(--neutral-5); border-radius: 10px; }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+dialog .head { align-items: center; margin-bottom: 8px; }
+dialog h2 { font-size: 1.3rem; }
+dialog p + p { margin-top: 12px; }
+
+/* narrow screens: the panels float over the drawing, the pickers take a second row of the header */
+@media (max-width: 1099.98px) { .right-panel { position: absolute; right: 0; top: 0; bottom: 0; z-index: 30; max-width: 92vw; } }
+@media (max-width: 719.98px) {
+  .left-panel { position: absolute; left: 0; top: 0; bottom: 0; z-index: 30; width: min(300px, 88vw); }
+  .header { flex-wrap: wrap; gap: 0 8px; padding: 0 6px 0 12px; }
+  .brand { flex: 1; font-size: 1.1rem; line-height: 48px; }
+  .tagline { display: none; }
+  .pickers { order: 1; width: 100%; padding-bottom: 8px; margin-left: -6px; }
+}
+@container (max-width: 640px) {
+  .bar { grid-template-columns: auto minmax(0, 1fr); }
+  .buttons { grid-row: 1 / 3; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header class="header">
+    <span class="brand" data-t="name"></span>
+    <button class="tagline" data-t="tagline" data-about></button>
+    <div class="pickers">
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.6 4 5.6 4 9s-1 6.4-4 9c-3-2.6-4-5.6-4-9s1-6.4 4-9Z"/></svg><select id="language" data-tip="language"></select></label>
+      <label><span class="dot"></span><select id="palette" data-tip="palette"></select></label>
+    </div>
+    <div class="controls">
+      <button class="icon" id="theme" data-tip="theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg></button>
+      <button class="icon" id="toggle-left" data-tip="toggle.left"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></button>
+      <button class="icon" id="toggle-right" data-tip="toggle.right"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg></button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="left-panel" id="left">
+      <div class="panel-title eyebrow" data-t="left"></div>
+      <div class="panel-body" id="legend"></div>
+    </aside>
+    <main class="main-panel">
+      <div class="drawing" id="drawing"><canvas id="canvas" role="img" data-tip="canvas"></canvas></div>
+      <div class="bar">
+        <div class="buttons">
+          <button class="round" id="back" data-tip="back"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M20 5.9v12.2a.9.9 0 0 1-1.4.75L9.6 12.75a.9.9 0 0 1 0-1.5l9-6.1a.9.9 0 0 1 1.4.75Z"/></svg></button>
+          <button class="round" id="play"><svg class="when-paused" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg><svg class="when-playing" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+          <button class="round" id="forward" data-tip="forward"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="17" y="5" width="3" height="14" rx="1"/><path d="M4 5.9v12.2a.9.9 0 0 0 1.4.75l9-6.1a.9.9 0 0 0 0-1.5l-9-6.1A.9.9 0 0 0 4 5.9Z"/></svg></button>
+        </div>
+        <label class="control"><span class="head"><span class="eyebrow" data-t="time"></span><span class="readout" id="caption"></span></span>
+          <input type="range" id="time" min="0" step="any"><span class="marks" id="time-marks" aria-hidden="true"></span></label>
+        <label class="control"><span class="head"><span class="eyebrow" data-t="speed"></span><span class="readout" id="speed-text"></span></span>
+          <input type="range" id="speed" step="0.001"><span class="marks" id="speed-marks" aria-hidden="true"></span></label>
+      </div>
+    </main>
+    <aside class="right-panel" id="right">
+      <div class="panel-title eyebrow" data-t="right"></div>
+      <div class="panel-body">
+        <div class="group" id="options"></div>
+        <div class="group" id="now"><span class="eyebrow" data-t="now"></span><table><tbody id="facts"></tbody></table></div>
+      </div>
+    </aside>
+    <div class="backdrop" id="backdrop" hidden></div>
+  </div>
+
+  <footer class="footer"><span data-t="footer"></span> <button class="link" data-t="footer.more" data-about></button></footer>
+</div>
+<dialog id="about" aria-labelledby="about-title">
+  <div class="head"><h2 id="about-title" data-t="about"></h2><button class="icon" id="close" data-tip="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p data-t="about.body"></p><p class="small" data-t="about.note"></p>
+</dialog>
+
+<script>
+/** Colours of the palettes in the dark and the light theme: neutral 1-12, primary 1-5, link. */
+const PALETTES = {
+  ruby: { en: "Ruby", ru: "Рубин",
+    dark: "090b12 0c0e17 181c30 262c4b 3a436e 5e6588 848aa4 a8acbf c5c7d4 dadbe4 e8e9ee f1f1f5 e45f62 dd4f65 d53f6a c53571 b13077 e45f62",
+    light: "f1f1f5 e8e9ee dadbe4 c5c7d4 a8acbf 848aa4 5e6588 3a436e 262c4b 181c30 0c0e17 090b12 e45f62 dd4f65 d53f6a c53571 b13077 a82e71" },
+  gold: { en: "Gold", ru: "Золото",
+    dark: "100d0a 14100d 29211a 403429 604e3d 886e56 a89079 c2b0a0 d6cac0 e5ddd6 efeae6 f5f2f0 cfa630 cc972f da891c df7814 e9650a cfa630",
+    light: "f5f2f0 efeae6 e5ddd6 d6cac0 c2b0a0 a89079 886e56 604e3d 403429 29211a 14100d 100d0a cfa630 cc972f da891c df7814 e9650a a34707" },
+  anthracite: { en: "Anthracite", ru: "Антрацит",
+    dark: "0d0e0b 10120e 22251e 353731 4f514b 6f706c 91928f b1b2af cbcbca dededd eaebea f2f2f2 cfa630 cc972f da891c df7814 e9650a cfa630",
+    light: "f2f2f2 eaebea dededd cbcbca b1b2af 91928f 6f706c 4f514b 353731 22251e 10120e 0d0e0b cfa630 cc972f da891c df7814 e9650a a34707" },
+  amber: { en: "Amber", ru: "Янтарь",
+    dark: "0a0b11 0d0f15 1b1e2c 2a2f45 404765 626881 888c9f aaadbb c6c8d1 dbdce2 e9e9ed f1f2f4 cfa630 cc972f da891c df7814 e9650a cfa630",
+    light: "f1f2f4 e9e9ed dbdce2 c6c8d1 aaadbb 888c9f 626881 404765 2a2f45 1b1e2c 0d0f15 0a0b11 cfa630 cc972f da891c df7814 e9650a 974207" },
+  diamond: { en: "Diamond", ru: "Алмаз",
+    dark: "0a0b11 0d0f15 1b1e2c 2a2f45 404765 626881 888c9f aaadbb c6c8d1 dbdce2 e9e9ed f1f2f4 e9bb36 d8a72d d7980f c2840a ad7006 e9bb36",
+    light: "f1f2f4 e9e9ed dbdce2 c6c8d1 aaadbb 888c9f 626881 404765 2a2f45 1b1e2c 0d0f15 0a0b11 e9bb36 d8a72d d7980f c2840a ad7006 825405" },
+  onyx: { en: "Onyx", ru: "Оникс",
+    dark: "100d0a 14100d 29211a 403429 604e3d 886e56 a89079 c2b0a0 d6cac0 e5ddd6 efeae6 f5f2f0 b9bb30 9fb33f 8cb141 7aa949 6b9e4f b9bb30",
+    light: "f5f2f0 efeae6 e5ddd6 d6cac0 c2b0a0 a89079 886e56 604e3d 403429 29211a 14100d 100d0a b9bb30 9fb33f 8cb141 7aa949 6b9e4f 466733" },
+  topaz: { en: "Topaz", ru: "Топаз",
+    dark: "080e10 0a1215 15252a 213a42 3a545d 5e737a 84949a a8b3b7 c5cccf dadfe0 e8ebec f1f3f3 42c0d8 3daac6 2399c2 1e82b0 196d9d 42c0d8",
+    light: "f1f3f3 e8ebec dadfe0 c5cccf a8b3b7 84949a 5e737a 3a545d 213a42 15252a 0a1215 080e10 42c0d8 3daac6 2399c2 1e82b0 196d9d 186895" },
+  emerald: { en: "Emerald", ru: "Изумруд",
+    dark: "090c11 0b0f16 17202d 243247 384a69 5c6b84 838ea1 a7afbc c4c9d2 d9dde3 e8eaed f1f2f4 3bc1a9 3cada9 359dad 348bad 3478ad 3bc1a9",
+    light: "f1f2f4 e8eaed d9dde3 c4c9d2 a7afbc 838ea1 5c6b84 384a69 243247 17202d 0b0f16 090c11 3bc1a9 3cada9 359dad 348bad 3478ad 2a608a" },
+  sapphire: { en: "Sapphire", ru: "Сапфир",
+    dark: "0c0a10 0f0d15 1f1b2b 312a43 4b445d 6b667a 8e8a9a afacb7 cac7cf dddce0 eae9ec f2f1f3 3fa4c2 4493ba 3d85bd 3d76b9 3b67b7 3fa4c2",
+    light: "f2f1f3 eae9ec dddce0 cac7cf afacb7 8e8a9a 6b667a 4b445d 312a43 1f1b2b 0f0d15 0c0a10 3fa4c2 4493ba 3d85bd 3d76b9 3b67b7 355da5" },
+  amethyst: { en: "Amethyst", ru: "Аметист",
+    dark: "0d0911 100b15 21172c 342544 4e3d60 6e607d 91869c b1a9b8 cbc5d0 dedae1 eae8ec f2f1f4 cb9e3c ca7c4b c96056 ba4e64 a73f73 cb9e3c",
+    light: "f2f1f4 eae8ec dedae1 cbc5d0 b1a9b8 91869c 6e607d 4e3d60 342544 21172c 100b15 0d0911 cb9e3c ca7c4b c96056 ba4e64 a73f73 9f3c6d" },
+  opal: { en: "Opal", ru: "Опал",
+    dark: "090c11 0b0f16 171f2e 253048 3d4a64 606b80 868e9e a9afba c6c9d1 dadde2 e8eaed f1f2f4 b4846c b77566 b96461 b35661 b44361 b4846c",
+    light: "f1f2f4 e8eaed dadde2 c6c9d1 a9afba 868e9e 606b80 3d4a64 253048 171f2e 0b0f16 090c11 b4846c b77566 b96461 b35661 b44361 a23c57" },
+  tourmaline: { en: "Tourmaline", ru: "Турмалин",
+    dark: "0e0b0e 110e11 241d24 382e38 534453 736573 948a94 b3acb3 ccc7cc dfdbdf ebe9eb f3f1f3 c6b926 c2a728 cc9a19 d08a13 d5770d c6b926",
+    light: "f3f1f3 ebe9eb dfdbdf ccc7cc b3acb3 948a94 736573 534453 382e38 241d24 110e11 0e0b0e c6b926 c2a728 cc9a19 d08a13 d5770d 8a4d08" },
+  marble: { en: "Marble", ru: "Мрамор",
+    dark: "090d10 0c1015 18222a 263542 394f63 506f8c 6e92b2 98b2c9 bacbdb d3dee8 e4eaf1 eef2f6 bc7a6f bc6b6a b85e69 af526b a7456c bc7a6f",
+    light: "eef2f6 e4eaf1 d3dee8 bacbdb 98b2c9 6e92b2 506f8c 394f63 263542 18222a 0c1015 090d10 bc7a6f bc6b6a b85e69 af526b a7456c 963e61" },
+  agate: { en: "Agate", ru: "Агат",
+    dark: "0e0c0b 12100f 26211e 3b332f 584d46 7a6c65 9a8f89 b7afab cfcac7 e0dddb eceae9 f3f2f1 d9a62e d0962f d48822 d0791e cb6a1b d9a62e",
+    light: "f3f2f1 eceae9 e0dddb cfcac7 b7afab 9a8f89 7a6c65 584d46 3b332f 26211e 12100f 0e0c0b d9a62e d0962f d48822 d0791e cb6a1b 8e4a13" },
+  quartz: { en: "Quartz", ru: "Кварц",
+    dark: "0d0d0d 101010 212121 343434 4e4e4e 6e6e6e 919191 b1b1b1 cbcbcb dedede eaeaea f2f2f2 9e9e9e 8f8f8f 808080 707070 616161 9e9e9e",
+    light: "f2f2f2 eaeaea dedede cbcbcb b1b1b1 919191 6e6e6e 4e4e4e 343434 212121 101010 0d0d0d 9e9e9e 8f8f8f 808080 707070 616161 616161" },
+};
+const COLOR_NAMES = [...Array.from({ length: 12 }, (_, i) => `--neutral-${i + 1}`), ...Array.from({ length: 5 }, (_, i) => `--primary-${i + 1}`), "--link"];
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
+/** A new element with properties and children. */
+const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const place = (e, at) => { e.style.setProperty("--t", at); return e; };  // 0..1 along a slider
+
+/* ── The visitor's choices, kept in this browser ── */
+const LANGUAGES = { en: "English", ru: "Русский" };
+const defaults = {
+  lang: (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => l in TEXTS) ?? "en",
+  ...START, left: true, right: true, speed: RECORD.speed.start,
+  ...Object.fromEntries(OPTIONS.map((o) => [`option.${o.key}`, o.value])),
+};
+const choice = { ...defaults };
+try {  // a saved choice counts only if it has the right type and still exists
+  const saved = JSON.parse(localStorage.getItem(STORAGE)) ?? {};
+  for (const k in defaults) if (typeof saved[k] === typeof defaults[k]) choice[k] = saved[k];
+} catch { /* no storage: the page works without it */ }
+if (!(choice.lang in TEXTS)) choice.lang = defaults.lang;
+if (!(choice.palette in PALETTES)) choice.palette = START.palette;
+if (choice.theme !== "light") choice.theme = "dark";
+choice.speed = clamp(choice.speed, RECORD.speed.min, RECORD.speed.max);
+for (const o of OPTIONS) if ("min" in o) choice[`option.${o.key}`] = clamp(choice[`option.${o.key}`], o.min, o.max);
+
+function choose(changes) {
+  Object.assign(choice, changes);
+  try { localStorage.setItem(STORAGE, JSON.stringify(choice)); } catch { /* kept until the page is closed */ }
+  refresh();
+}
+/** Current values of the options: { drift: 40, ... }. */
+const options = () => Object.fromEntries(OPTIONS.map((o) => [o.key, choice[`option.${o.key}`]]));
+/** A text in the chosen language; {name} is replaced by a value. A missing text shows in English. */
+const t = (key, values = {}) => (TEXTS[choice.lang][key] ?? TEXTS.en[key] ?? key).replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
+
+/* ── The clock ── */
+const clock = { time: 0, step: 0, playing: true, runs: 0, last: null, queued: false };
+let landed = { at: 0, when: -Infinity };  // the last jump: its moment and when it was made
+let points = [];                          // where back and forward land
+const RUNS = 5;                           // free runs after Play: then the animation stops, so a forgotten tab does not work for ever
+
+/** Time moves by real seconds × speed. When the screen cannot show every step, frames are skipped and the speed stays. */
+function frame(now) {
+  clock.queued = false;
+  if (clock.playing) {
+    if (clock.last !== null) {
+      clock.step = Math.min((now - clock.last) / 1000, 0.1) * choice.speed;  // after a stall or a hidden tab it resumes instead of jumping
+      clock.time += clock.step;
+      if (clock.time >= RECORD.length) {
+        clock.time %= RECORD.length;
+        if (++clock.runs >= RUNS) { clock.time = 0; setPlaying(false); }
+      }
+    }
+    clock.last = now;
+  }
+  show();
+  if (clock.playing) redraw();
+}
+/** Asks for one more frame. */
+function redraw() { if (!clock.queued) { clock.queued = true; requestAnimationFrame(frame); } }
+function setPlaying(on) {
+  clock.playing = on; clock.last = null; clock.step = 0; clock.runs = 0;
+  $("play").setAttribute("aria-pressed", on);
+  $("play").title = `${t(on ? "pause" : "play")} (Space)`;
+  $("play").setAttribute("aria-label", $("play").title);
+  redraw();
+}
+function setTime(time) {
+  clock.time = clamp(time, 0, RECORD.length); clock.step = 0;
+  landed.when = -Infinity;  // moved by hand: the next jump counts from here
+  redraw();
+}
+/** To just before the previous (-1) or the next (1) reset, round the record. The play state is kept. */
+function jump(dir) {
+  const now = performance.now(), lead = RECORD.lead;
+  // back pressed again within a second counts from the last landing, as the animation has moved on since
+  const from = dir < 0 && now - landed.when < 1000 ? landed.at : clock.time;
+  const to = dir > 0 ? points.find((p) => p > from + lead / 100) ?? points[0]
+    : [...points].reverse().find((p) => p < from - lead / 2) ?? points[points.length - 1];
+  setTime(to ?? 0);
+  landed = { at: to ?? 0, when: now };
+}
+
+/* ── What changes with every frame: the drawing, the time bar and the live values ── */
+const canvas = $("canvas"), context = canvas.getContext("2d");
+function show() {
+  const { time, step, playing } = clock, { clientWidth: width, clientHeight: height } = $("drawing"), dpr = devicePixelRatio || 1;
+  const view = { time, step: playing ? step : 0, width, height, o: options(), color: (name) => root.style.getPropertyValue(name) };
+  if (canvas.width !== Math.round(width * dpr)) canvas.width = Math.round(width * dpr);
+  if (canvas.height !== Math.round(height * dpr)) canvas.height = Math.round(height * dpr);
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  context.clearRect(0, 0, width, height);
+  context.save(); draw(context, view); context.restore();
+  $("time").value = time; place($("time"), time / RECORD.length);
+  $("caption").textContent = RECORD.caption(time);
+  facts(view).forEach(([label, text], i) => {
+    const row = $("facts").rows[i] ?? $("facts").appendChild(make("tr", {}, make("th"), make("td")));
+    row.cells[0].textContent = t(label); row.cells[1].textContent = text;
+  });
+  $("now").hidden = !$("facts").rows.length;
+}
+
+/* ── What changes with a choice: texts, colours, panels, options, marks ── */
+const media = { left: matchMedia("(min-width: 720px)"), right: matchMedia("(min-width: 1100px)") };
+let floating = null;  // on a narrow screen: the one panel that is open over the drawing
+const isOpen = (side) => (media[side].matches ? choice[side] : floating === side);
+function showPanels() {
+  for (const side of ["left", "right"]) { $(side).hidden = !isOpen(side); $(`toggle-${side}`).setAttribute("aria-pressed", isOpen(side)); }
+  $("backdrop").hidden = !["left", "right"].some((side) => !media[side].matches && isOpen(side));
+}
+function togglePanel(side) {
+  if (media[side].matches) choose({ [side]: !choice[side] });
+  else { floating = isOpen(side) ? null : side; showPanels(); }
+}
+function refresh() {
+  const o = options();
+  root.lang = choice.lang;
+  document.title = t("name");
+  for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.dataset.t, o);
+  for (const e of document.querySelectorAll("[data-tip]")) { e.setAttribute("aria-label", t(e.dataset.tip)); if (e !== canvas) e.title = t(e.dataset.tip); }
+  PALETTES[choice.palette][choice.theme].split(" ").forEach((hex, i) => root.style.setProperty(COLOR_NAMES[i], `#${hex}`));
+  root.dataset.theme = root.style.colorScheme = choice.theme;
+
+  $("language").value = choice.lang;
+  $("palette").replaceChildren(...Object.entries(PALETTES).map(([key, p]) => make("option", { value: key, textContent: p[choice.lang] ?? p.en })));
+  $("palette").value = choice.palette;
+  $("legend").replaceChildren(...LEGEND.map(({ key, color }) => {
+    const card = make("div", { className: "card" }, make("h3", {}, make("span", { className: "dot" }), t(`legend.${key}`)), make("p", { className: "small", textContent: t(`legend.${key}.text`, o) }));
+    card.style.setProperty("--color", `var(${color})`);
+    return card;
+  }));
+  for (const { key, min, max } of OPTIONS) {
+    const input = $(`option-${key}`), value = o[key];
+    if (min === undefined) { input.checked = value; continue; }
+    input.value = value; place(input, (value - min) / (max - min));
+    $(`value-${key}`).textContent = `${value} ${t(`option.${key}.unit`)}`.trim();
+  }
+  showPanels();
+
+  // the speed slider is logarithmic: one equal step per power of ten
+  const lo = Math.log10(RECORD.speed.min), hi = Math.log10(RECORD.speed.max), at = Math.log10(choice.speed);
+  $("speed").value = at; place($("speed"), (at - lo) / (hi - lo));
+  $("speed-text").textContent = `×${new Intl.NumberFormat(choice.lang, { maximumFractionDigits: choice.speed < 10 ? 1 : 0 }).format(choice.speed)}`;
+  $("speed").setAttribute("aria-valuetext", $("speed-text").textContent);
+  const resets = RECORD.resets(o);
+  points = resets.map((r) => r - RECORD.lead).filter((p) => p >= 0 && p <= RECORD.length);
+  $("time-marks").replaceChildren(...RECORD.marks.map((m) => place(make("span", { textContent: m.label }), m.at / RECORD.length)), ...resets.map((r) => place(make("i"), r / RECORD.length)));
+  $("play").title = `${t(clock.playing ? "pause" : "play")} (Space)`;
+  $("play").setAttribute("aria-label", $("play").title);
+  redraw();
+}
+
+/* ── Once, at the start ── */
+for (const [key, name] of Object.entries(LANGUAGES)) if (key in TEXTS) $("language").append(make("option", { value: key, textContent: name }));
+for (const { key, min, max, step } of OPTIONS) {
+  const id = `option-${key}`, label = make("span"); label.dataset.t = `option.${key}`;
+  if (min === undefined) {
+    const input = make("input", { type: "checkbox", id, onchange: () => choose({ [`option.${key}`]: input.checked }) }); input.setAttribute("role", "switch");
+    $("options").append(make("label", { className: "switch" }, input, label));
+  } else {
+    label.className = "eyebrow";
+    const input = make("input", { type: "range", id, min, max, step, oninput: () => choose({ [`option.${key}`]: Number(input.value) }) });
+    $("options").append(make("label", { className: "option" }, make("span", { className: "head" }, label, make("span", { className: "readout", id: `value-${key}` })), input));
+  }
+}
+const restore = make("button", { className: "button", onclick: () => { clock.runs = 0; setTime(0); choose({ speed: defaults.speed, ...Object.fromEntries(OPTIONS.map((o) => [`option.${o.key}`, o.value])) }); } });
+restore.dataset.t = "restore";
+$("options").append(restore);
+
+const decades = { lo: Math.log10(RECORD.speed.min), hi: Math.log10(RECORD.speed.max) };
+$("speed").min = decades.lo; $("speed").max = decades.hi;
+for (let e = Math.ceil(decades.lo); e <= decades.hi; e++) {
+  $("speed-marks").append(place(make("span", { textContent: e < 3 ? String(10 ** e) : `${10 ** (e - 3)}k` }), (e - decades.lo) / (decades.hi - decades.lo)));
+}
+$("time").max = RECORD.length;
+
+$("language").onchange = (e) => choose({ lang: e.target.value });
+$("palette").onchange = (e) => choose({ palette: e.target.value });
+$("theme").onclick = () => choose({ theme: choice.theme === "dark" ? "light" : "dark" });
+for (const side of ["left", "right"]) { $(`toggle-${side}`).onclick = () => togglePanel(side); media[side].onchange = () => { floating = null; showPanels(); }; }
+$("backdrop").onclick = () => { floating = null; showPanels(); };
+for (const e of document.querySelectorAll("[data-about]")) e.onclick = () => $("about").showModal();
+$("close").onclick = () => $("about").close();
+$("about").onclick = (e) => { if (e.target === $("about")) $("about").close(); };  // a click beside it
+
+$("play").onclick = () => setPlaying(!clock.playing);
+$("back").onclick = () => jump(-1);
+$("forward").onclick = () => jump(1);
+$("time").oninput = (e) => setTime(Number(e.target.value));
+$("time").onkeydown = (e) => {
+  const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+  if (by) { e.preventDefault(); setTime(clock.time + by * RECORD.step); }
+};
+// near a power of ten the speed sticks to it: ×1000, not ×955 or ×1045
+$("speed").oninput = (e) => { const v = Number(e.target.value), whole = Math.round(v); choose({ speed: 10 ** (Math.abs(v - whole) < 0.04 ? whole : v) }); };
+addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || $("about").open || e.target.closest("button, select, textarea, input:not([type=range])")) return;
+  e.preventDefault();
+  setPlaying(!clock.playing);
+});
+new ResizeObserver(redraw).observe($("drawing"));
+
+refresh();
+setPlaying(true);
+</script>
+</body>
+</html>
