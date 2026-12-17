@@ -7,7 +7,7 @@
 .play-btns { display: flex; align-items: center; gap: 8px; }
 /* marks under the sliders (time, speed decades), at the thumb's centre for each value;
    laid over the bar's bottom padding so the sliders stay on one line. --t = 0..1 along the track */
-.ticks { position: absolute; left: 0; right: 0; top: calc(100% + 7px); height: 1em; pointer-events: none;
+.ticks { position: absolute; left: 0; right: 0; top: calc(100% + 7px); height: 1em; white-space: nowrap; pointer-events: none;
   font-family: var(--font-mono), ui-monospace, monospace; font-size: .58rem; line-height: 1; color: var(--neutral-7); }
 .ticks span { position: absolute; left: calc(var(--t) * 100%); transform: translateX(-50%); }
 @container (max-width: 640px) {
